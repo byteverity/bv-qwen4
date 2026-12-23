@@ -1,0 +1,109 @@
+THIRD-PARTY OPEN-SOURCE & MODEL LICENCE NOTICES
+ByteVerity Native Qwen4-35B-A3B with Connect 2.0 (v2.0.2)
+================================================================================
+Verbatim licence texts are bundled in `LICENSES/Apache-2.0.txt`, `LICENSES/MIT.txt`,
+and `LICENSES/BSD-3-Clause.txt`.
+
+1. Qwen4-35B-A3B Model Weights (`Qwen/Qwen4-35B-A3B`, `Qwen/Qwen4-35B-A3B-FP8`,
+   and Unsloth `Qwen4-35B-A3B-GGUF` UD-Q4_K_XL)
+   - Upstream Source: Hugging Face — Qwen Team (Alibaba Cloud) / Unsloth
+   - Licence: Apache License, Version 2.0
+   - https://www.apache.org/licenses/LICENSE-2.0
+   - Model weights are obtained/imported locally by the user; unmodified Apache-2.0
+     model terms continue to apply.
+
+2. Speculative Draft Accelerator Weights (`RadixArk/Qwen4-35B-A3B-Dflash2`)
+   - Upstream Source: Hugging Face — RadixArk
+   - Licence: Apache License, Version 2.0
+   - https://www.apache.org/licenses/LICENSE-2.0
+
+3. Upstream Base Runtime Foundation (`JustVugg/colibri`)
+   - Portions of the base C11 model loader, tokenizer, and GGUF/safetensors weight
+     readers build on the open-source Colibri runtime foundation:
+     https://github.com/JustVugg/colibri
+   - Licence: Apache License, Version 2.0
+   - https://www.apache.org/licenses/LICENSE-2.0
+   - ByteVerity's out-of-core paging, Global S3-FIFO caching, Linux io_uring batch
+     paging, lossless BF16-E4L/FP8-BVF8/exp4 packing, FastHead SQ4-g64 + P3-Conic-Witness
+     verification, DFlash2 CPU speculative integration, V9 InfCtx O(1)-RAM context,
+     .fpq38 cryptographic prefix snapshots, and Connect 2.0 vault/certificate tooling
+     are original ByteVerity engineering additions.
+
+4. Portions Adapted from `antirez/ds4` and `ggml`
+   - Upstream Source: https://github.com/antirez/ds4
+   - Copyright (c) 2026 The ds4.c authors
+   - Copyright (c) 2023-2026 The ggml authors
+   - Copyright (c) 2023 DeepSeek
+   - Licence: MIT License
+   - Permission is hereby granted, free of charge, to any person obtaining a copy of
+     this software and associated documentation files (the "Software"), to deal in
+     the Software without restriction, including without limitation the rights to
+     use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+     of the Software, and to permit persons to whom the Software is furnished to do
+     so, subject to the following conditions:
+     The above copyright notice and this permission notice shall be included in all
+     copies or substantial portions of the Software.
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+5. Portions Adapted from `leonickson1/Swiftlet`
+   - Upstream Source: https://github.com/leonickson1/Swiftlet
+   - Licence: Apache License, Version 2.0
+   - https://www.apache.org/licenses/LICENSE-2.0
+
+6. Standalone Cryptographic Certificate Verifier (`bin/bv-cert-verify` & `bin/bv_cert_verify.cpp`),
+   Weight Packing Helpers (`bin/bv-pack-bf16-all.py`, `bin/bv-pack-fp8.py`, `bin/bv-pack-q4-all.py`),
+   and Parity Verifier (`bin/verify_qwen4_parity.py`, `bin/pinned_weight_manifests.json`)
+   - Copyright (c) 2026 ByteVerity
+   - `bv-cert-verify`, `bv_cert_verify.cpp`, `bv-pack-bf16-all.py`, `bv-pack-fp8.py`,
+     `verify_qwen4_parity.py`, and `pinned_weight_manifests.json`: MIT License (`LICENSES/MIT.txt`).
+   - `bv-pack-q4-all.py` (GGUF header/tokenizer extractor adapted from `JustVugg/colibri`):
+     Apache License, Version 2.0 (`LICENSES/Apache-2.0.txt`).
+
+7. Bundled Open-Source Repository Reference Capsules (`capsules/*.bvcap`)
+   Built from unmodified upstream public source files (full core source for `minbpe`
+   and `nanoGPT`; documented core runtime/storage file subsets for `llama.cpp`,
+   `sqlite`, and `valkey`) together with generated AST/Markdown section indexes so
+   verbatim functions can be queried offline. Original permissive licences apply
+   (verbatim texts in `LICENSES/`):
+
+   (a) `capsules/minbpe.bvcap` — `karpathy/minbpe`
+       - Upstream: https://github.com/karpathy/minbpe
+       - Commit: 1acefe89412b20245db5a22d2a02001e547dc602
+       - Copyright (c) 2024 Andrej Karpathy
+       - Licence: MIT License
+
+   (b) `capsules/nanogpt.bvcap` — `karpathy/nanoGPT`
+       - Upstream: https://github.com/karpathy/nanoGPT
+       - Commit: 3adf61e154c3fe3fca428ad6bc3818b27a3b8291
+       - Copyright (c) 2022 Andrej Karpathy
+       - Licence: MIT License
+
+   (c) `capsules/llama-cpp.bvcap` — `ggml-org/llama.cpp` (core runtime subset)
+       - Upstream: https://github.com/ggml-org/llama.cpp
+       - Commit: e251ff1fd3fb062bd2c7dda9d0c228039f1b06b8
+       - Copyright (c) 2023-2026 The ggml authors
+       - Licence: MIT License
+
+   (d) `capsules/sqlite.bvcap` — `sqlite/sqlite` (core pager/btree/vdbe/where subset)
+       - Upstream: https://github.com/sqlite/sqlite
+       - Commit: b44d57ea37f05198c04fd7edf3cabaebe6cb91b4
+       - Dedication: Public Domain (SQLite Authors disclaim copyright)
+
+   (e) `capsules/valkey.bvcap` — `valkey-io/valkey` (core ae/dict/evict/zset subset)
+       - Upstream: https://github.com/valkey-io/valkey
+       - Commit: 7cf021ed3c0f5b0bf2a11e7bc2a4e8fe1651d08e
+       - Copyright (c) Valkey Contributors & Redis Labs (BSD-3-Clause heritage)
+       - Licence: BSD 3-Clause License (Redistribution and use in source and binary
+         forms, with or without modification, permitted under the BSD 3-Clause terms
+         included verbatim in upstream `COPYING`).
+
+8. Go Standard Library (compiled into `bv-qwen4` and `bv-connect-run`)
+   - Copyright (c) The Go Authors
+   - Licence: BSD 3-Clause License
+
+9. Standard C/POSIX/MinGW Runtime Libraries
+   - Linked statically via musl (MIT) on Linux x86-64/ARM64 (zero glibc/libstdc++
+     version lock-in) or dynamically to host OS runtime (libSystem on macOS) / MinGW-w64
+     (ZPL 2.1 / Public Domain) on Windows as applicable to each native target archive.

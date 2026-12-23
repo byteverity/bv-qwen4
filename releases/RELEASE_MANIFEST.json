@@ -1,0 +1,55 @@
+{
+  "version": "2.0.2",
+  "pubkey": "BYTEVERITY_RELEASE_PUBKEY.pem",
+  "artifacts": [
+    {
+      "file": "bv-qwen4-2.0.2-linux-x86_64.tar.gz",
+      "bytes": 6379885,
+      "sha256": "01dbde8962b681a0f809fe1e36f8d87155751b033a74fe3bbc8690dc204759ff",
+      "sig": "bv-qwen4-2.0.2-linux-x86_64.tar.gz.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "bv-qwen4-2.0.2-linux-arm64.tar.gz",
+      "bytes": 5769129,
+      "sha256": "68e2ed88785f4114b5712baf07b3677f75c7ab1ea337f85eb2889256307a1c18",
+      "sig": "bv-qwen4-2.0.2-linux-arm64.tar.gz.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "bv-qwen4-2.0.2-darwin-x86_64.tar.gz",
+      "bytes": 6261895,
+      "sha256": "dd158f92ce7b991c986de95379725488c64d3133f0a92606649a2e410f7e959b",
+      "sig": "bv-qwen4-2.0.2-darwin-x86_64.tar.gz.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "bv-qwen4-2.0.2-darwin-arm64.tar.gz",
+      "bytes": 5733534,
+      "sha256": "8dad52a06ffad5469e425eeaec039898f4dca6e0a66e2ff15f69cc41845f0134",
+      "sig": "bv-qwen4-2.0.2-darwin-arm64.tar.gz.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "bv-qwen4-2.0.2-windows-x86_64.zip",
+      "bytes": 6542053,
+      "sha256": "174c5e80f19f8c6295dfd4ec94bf73526470966cdfc8762b1c083e52d7141c0c",
+      "sig": "bv-qwen4-2.0.2-windows-x86_64.zip.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "bv-qwen4-2.0.2-windows-arm64.zip",
+      "bytes": 5796132,
+      "sha256": "0d6ed1f1a12b80f1d4f57b92c1b59210e7c34d93cf6cd04f57caf00bee30c734",
+      "sig": "bv-qwen4-2.0.2-windows-arm64.zip.sig",
+      "ed25519_verified": true
+    },
+    {
+      "file": "SHA256SUMS.txt",
+      "bytes": 867,
+      "sha256": "d58ddeef164d46aaecf1ad11ef3b6628e6c6b9289a34ee401e49626ea4c46ccb",
+      "sig": "SHA256SUMS.txt.sig",
+      "ed25519_verified": true
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+BYTEVERITY SOFTWARE & EVALUATION LICENCE (v2.0.2 — Public Distribution)
+Product Scope: ByteVerity Native Qwen4-35B-A3B with Connect 2.0 (Offline CPU Inference Product)
+
+Copyright (c) 2026 ByteVerity. All rights reserved.
+Effective Date: 23 December 2026
+Licensing, Commercial Orders, Security & Legal Notices: mohit@byteverity.com
+
+PLAIN-LANGUAGE SUMMARY (Non-Contractual Overview)
+ByteVerity offers this compiled local offline CPU inference product free of charge for:
+  (a) Personal Non-Commercial Use by individuals (Schedule A — PERPETUAL offline grant,
+      with no expiration kill-switch, no mandatory renewal, and no phone-home; it
+      continues working offline even if ByteVerity disappears), and
+  (b) Non-production research, technical verification, auditing, and public benchmarking
+      (Schedule C — free offline evaluation).
+
+Commercial production use, client work, hosted or managed services, redistribution/embedding
+(OEM), and institutional deployments require a separate ByteVerity-approved paid written Order
+(mohit@byteverity.com). Training is NOT included in this inference-only product and is
+separately licensed only for enterprises ("Training is available for enterprises.").
+
+Your prompts, files, and outputs stay 100% on your machine with zero vendor telemetry and
+zero vendor training rights. Third-party open-source model weights (Apache-2.0), bundled
+open-source repository reference capsules (MIT / Public Domain / BSD-3-Clause), and the
+standalone certificate verifier (`bv-cert-verify`, MIT License) remain governed solely by
+their respective open-source licences (see THIRD_PARTY_NOTICES.txt).
+
+================================================================================
+1. COVERED PROPRIETARY SOFTWARE & SEPARATE OPEN-SOURCE COMPONENTS
+================================================================================
+1.1 Covered Proprietary Software ("Software"). This Agreement governs the stripped
+compiled ByteVerity binaries and proprietary guide capsules distributed in this
+release package:
+  - `bv-qwen4` / `bv-qwen4.exe` (Local CLI, Benchmark Harness & Loopback Offline Web UI)
+  - `bin/bv-qwen4-engine` / `bin/bv-qwen4-engine.exe` (Native Offline CPU Inference Engine)
+  - `bin/bv-pack-bf16` / `bin/bv-pack-bf16.exe` (Lossless Local BF16-E4L Weight Packer)
+  - `bin/bv-pack-q4` / `bin/bv-pack-q4.exe` (Lossless Local GGUF Q4 Weight Packer)
+  - `bin/bv-connect-run` / `bin/bv-connect-run.exe` (Connect 2.0 Consumer Read-Only Runtime)
+  - `capsules/ask-byteverity.bvcap`, `capsules/personal-finance-toolkit.bvcap`
+    (Bundled Read-Only Product Guide, Public Benchmarks FAQ & Deterministic Verification Capsules)
+
+1.2 Strictly Inference-Only & Consumer-Only Scope. This release contains NO model
+training, fine-tuning, capsule authoring, capsule compiler, or signing-key tooling.
+Possessing an enterprise or commercial offline `.bvlic` entitlement enables authorized
+commercial/enterprise inference ONLY and does not enable training in this package.
+
+1.3 Separate Open-Source Components.
+  - `bin/bv-cert-verify` / `bin/bv-cert-verify.exe` and `bin/bv_cert_verify.cpp`:
+    Independent cryptographic certificate verifier and its complete C++20 source file,
+    licensed under the MIT License (verbatim text in `LICENSES/MIT.txt`).
+  - `bin/bv-pack-fp8.py`, `bin/bv-pack-bf16-all.py`, `bin/verify_qwen4_parity.py`, and
+    `bin/pinned_weight_manifests.json`: Offline local weight-packing and parity-auditing
+    scripts licensed under the MIT License (`LICENSES/MIT.txt`).
+  - `bin/bv-pack-q4-all.py`: Offline Q4 GGUF metadata importer and packer driver
+    licensed under the Apache License, Version 2.0 (`LICENSES/Apache-2.0.txt`).
+  - Bundled read-only open-source repository capsules (`minbpe.bvcap`, `nanogpt.bvcap`,
+    `llama-cpp.bvcap`, `sqlite.bvcap`, `valkey.bvcap`): Built from unmodified upstream
+    public source files (full core repos for `minbpe`/`nanoGPT`; documented core file
+    subsets for `llama.cpp`, `sqlite`, and `valkey`) together with generated AST/Markdown
+    navigation indexes under their original MIT, Public Domain, and BSD-3-Clause licences
+    (exact upstream commit SHAs and verbatim licence texts in `THIRD_PARTY_NOTICES.txt`
+    and `LICENSES/`).
+  - Upstream Qwen4-35B-A3B model weights (`Qwen/Qwen4-35B-A3B`, `Qwen/Qwen4-35B-A3B-FP8`,
+    `unsloth/Qwen4-35B-A3B-GGUF`) and draft accelerator weights
+    (`RadixArk/Qwen4-35B-A3B-Dflash2`): Licensed under the Apache License, Version 2.0.
+Nothing in this Agreement restricts rights granted under MIT, BSD-3-Clause, Public Domain,
+or Apache-2.0.
+
+================================================================================
+2. PERMITTED FREE TIERS (PERPETUAL PERSONAL NON-COMMERCIAL & RESEARCH/EVALUATION)
+================================================================================
+2.1 Schedule A — Personal Community (Perpetual Personal Non-Commercial Use):
+  Natural persons may install and run inference locally on devices they own or control
+  for personal learning, private experimentation, unpaid hobby projects, or personal
+  coursework outside any business, employer, or client obligation on a PERPETUAL offline
+  basis with zero mandatory periodic renewal or online activation (bundled as
+  `capsules/personal_eval_free.bvlic` with `perpetual_read_after_expiry: true`).
+
+2.2 Schedule C — Research, Verification & Non-Production Technical Evaluation:
+  Researchers, auditors, and organizations may install, evaluate, benchmark, and verify
+  correctness locally strictly for non-production evaluation and public benchmarking.
+  Commercial production use, serving clients, resale, or hosted API access are excluded.
+
+================================================================================
+3. PAID COMMERCIAL INFERENCE & SEPARATELY PAID ENTERPRISE TRAINING
+================================================================================
+Before commencing commercial or production inference, obtain a written Order and
+device-bound offline `.bvlic` entitlement from ByteVerity (mohit@byteverity.com):
+  - Schedule D (Commercial Inference): Internal business operations and authorized
+    commercial production inference.
+  - Schedule E (Enterprise Inference & Air-Gapped Deployments): Affiliate coverage,
+    air-gapped fleet entitlements, and optional negotiated SLA/DPA riders.
+  - Enterprise Training (Separate Product & Order): Training is available for
+    enterprises under a separate written agreement and separate enterprise distribution.
+
+================================================================================
+4. RESTRICTIONS, OWNERSHIP, PRIVACY & ZERO TELEMETRY
+================================================================================
+4.1 Restrictions. Unless expressly authorized in a signed Order, Customer shall NOT:
+  (a) Redistribute, sublicense, rent, sell, or provide hosted third-party access to the
+      proprietary binaries;
+  (b) Forge, strip, or bypass offline `.bvlic` entitlement or AEAD capsule integrity checks;
+  (c) Decompile, disassemble, or reverse engineer the proprietary binaries except to the
+      minimum extent expressly permitted by mandatory applicable law (including Section
+      52(1)(aa)-(ad) of India's Copyright Act, 1957, where applicable); provided that
+      non-commercial security, privacy, portability, and ISA verification checks—including
+      running `objdump -d` for AVX-512/ZMM audits, `readelf`, `ldd`, `strings`, checksum/
+      signature verification, cgroup memory/swap inspection, and network-isolation auditing
+      (such as `bin/verify_qwen4_parity.py --check-binary-avx2`)—are expressly permitted.
+
+4.2 Customer Ownership & Zero Implied Royalty. Customer retains 100% ownership of all
+Customer inputs and independently usable outputs with zero implied royalty to ByteVerity.
+
+4.3 100% Local Offline Execution & Zero Telemetry. This Software executes strictly locally
+on Customer's CPU with zero telemetry, zero remote wipe, zero expiration kill-switch for
+Schedule A personal use, and zero vendor data collection.
+
+4.4 Honest Benchmark Publication. Customer may publish honest benchmarks of released
+builds provided hardware, RAM/swap limits, precision mode, cold/warm state, and exact
+token-rate measurement methodology are accurately disclosed.
+
+4.5 Cryptographic Integrity, No Warranty (Free Tier) & Governing Law. Release archives
+are accompanied by SHA-256 checksums and detached Ed25519 signatures verifiable against
+`BYTEVERITY_RELEASE_PUBKEY.pem`. Free personal/evaluation grants are provided "AS IS"
+subject to mandatory statutory rights and a liability cap of INR 10,000 for free grants.
+Subject to mandatory consumer law, governed by the laws of India (seat of B2B arbitration:
+New Delhi, India; contact: mohit@byteverity.com).
