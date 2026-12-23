@@ -2,6 +2,8 @@
 
 Run unmodified Apache-2.0 **Qwen4-35B-A3B** (35B main parameters, ~3B activated per token; **106 GiB** original BF16 repository) on a **16 GB RAM** computer—**CPU-only, zero GPU, zero weight quantization, zero OS swap, zero cloud calls**—alongside 7 prebuilt offline **Connect 2.0** repository & FAQ capsules and MIT cryptographic verification.
 
+At ByteVerity, we study a simple question across computer science: *how much of the memory and computation behind large workloads is actually necessary?* Rather than shrinking models through lossy weight quantization or letting OS swap thrash, `bv-qwen4` applies mathematical memory-and-work reduction to preserve exact BF16 numerical precision (`0` bits quantized) strictly inside 16 GB of CPU RAM. Local LLM inference is one public demonstration of that broader research—see [§7 (Broader Public Evaluation Portfolio)](#7-broader-byteverity-public-evaluation-portfolio) for our other downloadable releases across databases, vector search, pattern matching, compression, optimal transport, and deterministic rules (or ask the bundled `ask-byteverity` capsule offline).
+
 > **Using a coding agent?** Point your agent directly at [`AGENTS.md`](AGENTS.md) for non-interactive setup, `--json` contracts, exit codes, and automated verification recipes.
 >
 > **Short on time or don't want to download 34–106 GB of weights first?** Start with [Step 1 (10-second zero-model verification)](#1-try-it-in-10-seconds-0-gb-model-download). All 7 offline capsules (`ask-byteverity`, `minbpe`, `nanogpt`, `llama-cpp`, `sqlite`, `valkey`, `personal-finance-toolkit`), deterministic rule evaluation, and MIT `bv-cert-verify` work immediately with zero model weights.
@@ -180,7 +182,22 @@ We keep the underlying mathematical constructions and compiled inference engine 
 
 ---
 
-## 7. Security, Privacy & Licensing
+## 7. Broader ByteVerity Public Evaluation Portfolio
+
+Running unquantized 35B AI models on 16 GB CPUs is one instance of a broader computational-reduction programme aimed at making existing hardware substantially more capable. Across [`github.com/byteverity`](https://github.com/byteverity) and our benchmark portal ([`byteverity.github.io/byteverity-benchmarks`](https://byteverity.github.io/byteverity-benchmarks/)), we publish open-source MIT evaluation harnesses, frozen receipts, and signed Linux x86-64 binaries (**~7.04 MB combined download** across 5 standalone archives, excluding datasets/indexes):
+
+| Domain | Public Release | Reported Achievement | Honest Qualification |
+|---|---|---|---|
+| **Analytical SQL** (`MDM v6.0`, `4.29 MB`) | [`byteverity/byteverity-mdm`](https://github.com/byteverity/byteverity-mdm) | 866M-row TPC-H-derived workload (`22/22` correct) under **4 GiB RAM** | DuckDB is simpler/faster when datasets fit comfortably in ample RAM |
+| **Vector Search** (`VectorDB v0.3`, `161 KB`) | [`byteverity/byteverity-benchmarks`](https://github.com/byteverity/byteverity-benchmarks) | 769K × 1,024-d vectors, **98.85% recall@10** under **512 MiB RAM** | Uses quantized vector indexes (no-quantization applies to Qwen4 BF16) |
+| **Pattern Search** (`Stream-Search v2.0`, `956 KB`) | [`byteverity/byteverity-benchmarks`](https://github.com/byteverity/byteverity-benchmarks) | **5.8–9.64× faster than `ripgrep`** on repeated indexed repo searches; **189×** dynamic rule update vs. Vectorscan | `ripgrep` is faster on one-shot unindexed cold directory scans |
+| **Compression** (`fpzstd 2.0.0`, `956 KB`) | [`byteverity/byteverity-benchmarks`](https://github.com/byteverity/byteverity-benchmarks) | Up to **3.6×** decompression / **1.52×** compression vs. `zstd 1.6.0` (12-thread Silesia, RFC 8878 interoperable) | Measured on 12-thread Silesia corpus |
+| **Optimal Transport** (`BDT-COT v5.0.1`, `670 KB`) | [`byteverity/byteverity-benchmarks`](https://github.com/byteverity/byteverity-benchmarks) | Trillion-pairing exact OT solved in **2.36 GiB RAM** with verifiable duality certificate | Specialized exact OT problem class |
+| **Deterministic Rules** (`Validity`) | [`byteverity/rulearena-evidence`](https://github.com/byteverity/rulearena-evidence) | **617 / 816 (75.6%)** zero-label RuleArena problems with frozen rescorable answers | Official reference scorer scripts included |
+
+---
+
+## 8. Security, Privacy & Licensing
 
 - **Zero telemetry, zero cloud calls:** Verify inside `--network=none` (`lo`-only) or under `strace -e trace=network`. See [`SECURITY_AND_PRIVACY.md`](SECURITY_AND_PRIVACY.md).
 - **Security/ISA inspection explicitly permitted:** `LICENSE.txt` § 4.1(c) explicitly permits running `objdump -d`, `readelf`, `ldd`, `strings`, checksum/signature verification, cgroup accounting, and network-isolation audits.
