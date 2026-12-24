@@ -1,6 +1,6 @@
-# ByteVerity `bv-qwen4` (v2.0.2) — Unquantized Qwen4-35B-A3B on 16 GB RAM, CPU-Only, 100% Offline
+# ByteVerity `bv-qwen4` (v2.0.3) — Unquantized Qwen4-35B-A3B on 16 GB RAM, CPU-Only, 100% Offline
 
-Run unmodified Apache-2.0 **Qwen4-35B-A3B** (35B main parameters, ~3B activated per token; **106 GiB** original BF16 repository) on a **16 GB RAM** computer—**CPU-only, zero GPU, zero weight quantization, zero OS swap, zero cloud calls**—alongside 7 prebuilt offline **Connect 2.0** repository & FAQ capsules and MIT cryptographic verification.
+Run unmodified Apache-2.0 **Qwen4-35B-A3B** (35B main parameters, ~3B activated per token; **106 GiB** original BF16 repository) on a **16 GB RAM** computer—**CPU-only, zero GPU, zero weight quantization, zero OS swap, zero cloud calls**—alongside 7 prebuilt offline **Connect 2.0** repository & FAQ capsules and MIT tamper-evident receipt verification (`bv-cert-verify`).
 
 At ByteVerity, we study a simple question across computer science: *how much of the memory and computation behind large workloads is actually necessary?* Rather than shrinking models through lossy weight quantization or letting OS swap thrash, `bv-qwen4` applies mathematical memory-and-work reduction to preserve exact BF16 numerical precision (`0` bits quantized) strictly inside 16 GB of CPU RAM. Local LLM inference is one public demonstration of that broader research—see [§7 (Broader Public Evaluation Portfolio)](#7-broader-byteverity-public-evaluation-portfolio) for our other downloadable releases across databases, vector search, pattern matching, compression, optimal transport, and deterministic rules (or ask the bundled `ask-byteverity` capsule offline).
 
@@ -18,14 +18,13 @@ Linux x86-64 and ARM64 release binaries are **100% statically linked** (musl + s
 # 1. Verify archive integrity & detached Ed25519 signature (optional but recommended)
 #    (macOS note: /usr/bin/openssl is LibreSSL and lacks -rawin; use Homebrew OpenSSL 3:
 #     "$(brew --prefix openssl@3)/bin/openssl" pkeyutl -verify ...)
-cd releases/
-sha256sum -c SHA256SUMS.txt
-openssl pkeyutl -verify -pubin -inkey BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
-  -in bv-qwen4-2.0.2-linux-x86_64.tar.gz -sigfile bv-qwen4-2.0.2-linux-x86_64.tar.gz.sig
+(cd releases && sha256sum -c SHA256SUMS.txt)
+openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
+  -in releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz -sigfile releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz.sig
 
-# 2. Extract and run the < 1 second offline self-test
-tar -xzf bv-qwen4-2.0.2-linux-x86_64.tar.gz
-cd bv-qwen4-2.0.2-linux-x86_64
+# 2. Extract into a clean directory (keeps releases/ tidy) and run the < 1 second offline self-test
+mkdir -p ./bv-qwen4-run && tar -xzf releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz -C ./bv-qwen4-run
+cd ./bv-qwen4-run/bv-qwen4-2.0.3-linux-x86_64
 ./verify_offline.sh
 
 # 3. Disconnect Wi-Fi and interview ByteVerity or inspect Karpathy's minbpe source offline
@@ -67,7 +66,7 @@ Attaching the optional Apache-2.0 **`RadixArk/Qwen4-35B-A3B-Dflash2`** draft (`7
 
 ## 3. Run Qwen4-35B-A3B Locally (Choose One Weight Tier)
 
-All weights are official upstream **Apache-2.0** checkpoints. ByteVerity distributes **zero model weights** and never downloads them automatically—you verify the exact upstream SHA-256 digests yourself using `bin/verify_qwen4_parity.py` (`MIT`).
+All weights are official upstream **Apache-2.0** checkpoints. ByteVerity distributes **zero model weights** and never downloads them automatically—you verify the exact upstream SHA-256 digests yourself using `bin/verify_qwen4_parity.py` (`MIT`). *(The `hf` CLI comes from `huggingface_hub`: `pip install huggingface_hub`; older setups can use `huggingface-cli download`.)*
 
 > **Already have `Qwen4-35B-A3B` weights on disk** (for example, from your Hugging Face cache, `llama.cpp`, or LM Studio)? Skip the `hf download` step below and pass your existing local folder or `.gguf` path directly to `--model-dir` / `--gguf`. Your original files are read in place, read-only, and never modified.
 
@@ -142,13 +141,13 @@ Each bundled `.bvcap` file is a **portable, single-file (`18–358 KB`), AEAD-au
 
 - **Ultra-portable & hot-swappable:** Carry `minbpe` (`52 KB`), `nanogpt` (`56 KB`), `valkey` (`115 KB`), `sqlite` (`235 KB`), and `llama-cpp` (`358 KB`) as tiny signed files with zero vector DB server, zero embedding pipeline, and zero model reloads—switch domains in milliseconds or query across all capsules at once (`capsules cross-query`).
 - **Higher factual fidelity & zero catastrophic forgetting:** Keeping exact source code, citations, and numeric rules in a compiled capsule preserves verbatim accuracy and lets you update knowledge cleanly without lossy weight memorization, hallucinated line numbers, or retraining a 35B model.
-- **Beyond naive RAG:** Runs standalone with **0 GB of LLM weights** in `< 50 ms`; surfaces explicit `EXACT_FACT`, `CONTRADICTION`, and `UNASSESSED_IN_CORPUS` verdicts instead of bluffing through gaps; executes exact rational rules with `.bvcert` proofs checked in `~10–25 µs` by open-source MIT `bv_cert_verify.cpp`; and separates `capsule_facts` from `model_output` (`--json` lets you audit every grounded answer).
+- **Beyond naive RAG:** Runs standalone with **0 GB of LLM weights** in `< 50 ms`; surfaces explicit `EXACT_FACT`, `CONTRADICTION`, and `UNASSESSED_IN_CORPUS` verdicts instead of bluffing through gaps; executes exact rational rules with tamper-evident SHA-256 `.bvcert` receipts & witness checks (`~10–25 µs` via open-source MIT `bv_cert_verify.cpp`); and separates `capsule_facts` from `model_output` (`--json` lets you audit every grounded answer).
 
 For clarity on how each layer works (and what does or does not touch model weights):
 
 | Artifact | Modifies Model Weights? | Role & Strengths |
 |---|:---:|---|
-| **Connect 2.0 Capsule (`.bvcap`, `18–358 KB`)** | **No** | Portable, tamper-evident offline knowledge, code, and deterministic-rule vault (`< 50 ms`, works at 0 GB weights, MIT `.bvcert` proofs, zero forgetting). |
+| **Connect 2.0 Capsule (`.bvcap`, `18–358 KB`)** | **No** | Portable, tamper-evident offline knowledge, code, and deterministic-rule vault (`< 50 ms`, works at 0 GB weights, MIT `.bvcert` receipt checks, zero forgetting). |
 | **Prefix Snapshot (`.fpq38`, `~64 MiB`)** | **No** | SHA-256-verified KV + DeltaNet hidden-state snapshot (`~300 ms` cold resume across restarts without re-prefilling raw text, fail-closed tamper rejection). |
 | **Parameter-Space Training / Fine-Tuning** | **Yes** | Reserved for behavioral/skill adaptation rather than memorizing static facts; available separately for enterprises (`./bv-qwen4 train`). |
 
@@ -161,11 +160,13 @@ We keep the underlying mathematical constructions and compiled inference engine 
 | Component | Licence | Source Included? | Purpose |
 |---|---|:-:|---|
 | `bin/verify_qwen4_parity.py` + `pinned_weight_manifests.json` | **MIT** | Yes (Python stdlib) | Independent receipt/functional/SHA-256/AVX2/weight-shard verifier |
-| `bin/bv-cert-verify` + `bin/bv_cert_verify.cpp` | **MIT** | Yes (single C++20 file) | Independent `.bvcert` cryptographic proof verifier (recompile yourself!) |
+| `bin/bv-cert-verify` + `bin/bv_cert_verify.cpp` | **MIT** | Yes (single C++20 file) | Independent tamper-evident `.bvcert` SHA-256 receipt & witness verifier (recompile yourself!) |
 | `bin/bv-pack-bf16-all.py`, `bin/bv-pack-fp8.py` | **MIT** | Yes (Python stdlib) | Local BF16 & FP8 safetensors packing drivers |
 | `bin/bv-pack-q4-all.py` | **Apache-2.0** | Yes (Python stdlib) | Local Q4 GGUF header/tokenizer extractor + packer driver (credits `JustVugg/colibri`) |
 | `capsules/{minbpe,nanogpt,llama-cpp,sqlite,valkey}.bvcap` | **MIT / PD / BSD-3** | Verbatim upstream source inside | Offline repository reference capsules (exact SHAs in `THIRD_PARTY_NOTICES.txt`) |
-| `bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-{bf16,q4}`, `bin/bv-connect-run`, `capsules/ask-byteverity.bvcap` | **ByteVerity Licence v2.0.2** | Compiled binary | Perpetual free offline personal use (Schedule A) & free evaluation/benchmarking (Schedule C) |
+| `bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-{bf16,q4}`, `bin/bv-connect-run`, `capsules/{ask-byteverity,personal-finance-toolkit}.bvcap` | **ByteVerity Licence v2.0.3** | Compiled binary | Perpetual free offline personal use (Schedule A) & free evaluation/benchmarking (Schedule C) |
+
+*(Note: Repo `tools/` contains byte-identical copies of the open-source verifier, manifests, `bv_cert_verify.cpp`, and packer drivers bundled inside each release archive's `bin/` directory.)*
 
 ---
 
@@ -176,7 +177,7 @@ We keep the underlying mathematical constructions and compiled inference engine 
 - **Inference-only & consumer-only capsules:** This release has zero training/fine-tuning (`./bv-qwen4 train` prints `"Training is available for enterprises."`) and read-only Connect 2.0 capsules (custom capsule compilation is not included in this public build).
 - **Platform verification matrix:**
   - **Linux x86-64:** Tested end-to-end (Tier-1 + live BF16/FP8/Q4 inference + `.fpq38` + `--network=none` + 16 GiB / 8 GiB zero-swap cgroups) on Ubuntu 22.04 LTS, AMD desktop (Ryzen 9 9950X3D2), and Intel AVX2-only laptop (i7-13620H).
-  - **macOS Apple Silicon (`darwin-arm64`), macOS Intel (`darwin-x86_64`), Linux ARM64 (`linux-arm64`), and Windows x86-64 (`windows-x86_64`):** Verified on real hardware (`macos-15`, `macos-15-intel`, `ubuntu-24.04-arm`, Windows 11 & Windows Server) for Ed25519 signatures, `verify_offline`, all 6 native binaries loading with zero missing libraries (`libSystem.B.dylib`-only on macOS, 100% static musl on Linux ARM64), native `bv_cert_verify.cpp` recompilation, and loopback Web UI. Full model-weight throughput benchmarks have so far been measured only on Linux x86-64 (plus live Windows 11 functional check).
+  - **macOS Apple Silicon (`darwin-arm64`), macOS Intel (`darwin-x86_64`), Linux ARM64 (`linux-arm64`), and Windows x86-64 (`windows-x86_64`):** Verified on real hardware (`macos-15`, `macos-15-intel`, `ubuntu-24.04-arm`, Windows 11 & Windows Server) for Ed25519 signatures, `verify_offline`, all 6 native binaries loading cleanly (`libSystem.B.dylib`-only on macOS, 100% static musl on Linux ARM64), live single- & multi-threaded OpenMP BF16/Q4 packing (`memcmp == 0`, cross-OS identical SHA-256), live 2-layer Qwen4 BF16-E4L engine forward pass + `.fpq38` cold reload, native `bv_cert_verify.cpp` recompilation, and loopback Web UI (`v2.0.3` fixes the `v2.0.2` Apple Silicon Darwin ARM64 OpenMP variadic ABI crash and a Windows aligned-free teardown bug). Full 40-layer model throughput benchmarks have so far been measured on Linux x86-64 (plus live Windows 11 40-layer BF16 check).
   - **Windows ARM64 (`windows-arm64`):** Cross-compiled and signature/integrity audited; not yet boot-tested on physical Windows ARM64 hardware.
 - **No license kill-switch:** Personal Non-Commercial Use (Schedule A) is **perpetual offline** (`perpetual_read_after_expiry: true`, `expires_utc: 2099-12-29`, zero network calls). See [`LICENSE.txt`](LICENSE.txt) and [`SECURITY_AND_PRIVACY.md`](SECURITY_AND_PRIVACY.md).
 

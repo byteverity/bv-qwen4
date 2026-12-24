@@ -102,7 +102,13 @@ def main() -> int:
         ], check=True)
 
     tot = sum((args.out_dir / f"layer_{L:02d}_bf16e4l.bvbf").stat().st_size for L in range(args.layers))
-    print(f"ALL {args.layers} LOSSLESS BF16-E4L LAYERS PACKED & VERIFIED (memcmp==0) in {time.monotonic()-t0:.1f}s ({tot/1073741824:.2f} GiB)")
+    emb_p = args.out_dir / "embed_tokens.bf16"
+    emb_sz = emb_p.stat().st_size if emb_p.is_file() else 0
+    grand = tot + emb_sz
+    print(
+        f"ALL {args.layers} LOSSLESS BF16-E4L LAYERS PACKED & VERIFIED (memcmp==0) in {time.monotonic()-t0:.1f}s "
+        f"({tot/1073741824:.2f} GiB experts + {emb_sz/1073741824:.2f} GiB embed_tokens = {grand/1073741824:.2f} GiB total)"
+    )
     return 0
 
 

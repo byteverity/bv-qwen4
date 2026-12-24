@@ -146,6 +146,7 @@ def audit_bench_json(data: dict, receipt_path: Path) -> int:
     print()
 
     hashes_by_pid: dict[str, set[str]] = {}
+    counts_by_pid: dict[str, int] = {}
     pass_cnt = 0
     checked_cnt = 0
     for item in results:
@@ -161,6 +162,7 @@ def audit_bench_json(data: dict, receipt_path: Path) -> int:
         if rec_sha and re_sha != rec_sha:
             errors.append(f"run={run_n}/{pid}: recorded output_sha256 {rec_sha[:12]} != recomputed {re_sha[:12]}")
         hashes_by_pid.setdefault(pid, set()).add(re_sha)
+        counts_by_pid[pid] = counts_by_pid.get(pid, 0) + 1
         fv = independently_verify_functional(pid, out_txt)
         if fv["pass"]:
             pass_cnt += 1
@@ -171,9 +173,15 @@ def audit_bench_json(data: dict, receipt_path: Path) -> int:
         print(f"  [RUN {run_n}] {pid:14s} | decode={dec:5.2f} tok/s | e2e={e2e:5.2f} tok/s | sha={re_sha[:12]} | functional={'PASS' if fv['pass'] else 'FAIL'}")
 
     print("\n=== Repeatability Check ===")
+    all_multi_run = bool(hashes_by_pid)
     for pid, hset in sorted(hashes_by_pid.items()):
+        n_runs = counts_by_pid.get(pid, 0)
+        if n_runs < 2:
+            all_multi_run = False
+            print(f"  - {pid:16s}: 1 run only (pass --runs >= 2 to verify cross-run repeatability)")
+            continue
         ok = (len(hset) == 1)
-        print(f"  - {pid:16s}: {len(hset)} unique SHA-256 across runs ({'EXACT MATCH' if ok else 'DIVERGED'})")
+        print(f"  - {pid:16s}: {len(hset)} unique SHA-256 across {n_runs} runs ({'EXACT MATCH' if ok else 'DIVERGED'})")
         if not ok:
             errors.append(f"{pid}: non-deterministic outputs across runs ({sorted(x[:12] for x in hset)})")
 
@@ -185,7 +193,10 @@ def audit_bench_json(data: dict, receipt_path: Path) -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"\nVERDICT: BENCH RECEIPT AUDIT PASSED ({pass_cnt}/{checked_cnt} functional checks + SHA-256 repeatability verified)")
+    if all_multi_run:
+        print(f"\nVERDICT: BENCH RECEIPT AUDIT PASSED ({pass_cnt}/{checked_cnt} functional checks + SHA-256 repeatability verified)")
+    else:
+        print(f"\nVERDICT: BENCH RECEIPT AUDIT PASSED ({pass_cnt}/{checked_cnt} functional checks + output SHA-256 verified; pass --runs >= 2 to verify cross-run repeatability)")
     return 0
 
 

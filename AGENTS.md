@@ -1,4 +1,4 @@
-# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.0.2)
+# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.0.3)
 
 If a human handed you this repository and asked *"Can you get this running on my machine and show me whether it does what they claim?"*, follow this exact workflow. Every command below is **non-interactive**, supports **`--json`** where applicable, and avoids interactive prompts or hidden traps.
 
@@ -33,12 +33,12 @@ Pick the archive matching `uname -s -m` in `releases/`:
 #     because macOS `/usr/bin/openssl` is LibreSSL: `"$(brew --prefix openssl@3)/bin/openssl"`)
 (cd releases && sha256sum -c SHA256SUMS.txt)
 openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
-  -in releases/bv-qwen4-2.0.2-linux-x86_64.tar.gz \
-  -sigfile releases/bv-qwen4-2.0.2-linux-x86_64.tar.gz.sig
+  -in releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz \
+  -sigfile releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz.sig
 
 # 2. Extract into a clean working directory
-mkdir -p work_eval && tar -xzf releases/bv-qwen4-2.0.2-linux-x86_64.tar.gz -C work_eval
-PKG="$PWD/work_eval/bv-qwen4-2.0.2-linux-x86_64"
+mkdir -p work_eval && tar -xzf releases/bv-qwen4-2.0.3-linux-x86_64.tar.gz -C work_eval
+PKG="$PWD/work_eval/bv-qwen4-2.0.3-linux-x86_64"
 
 # Optional: isolate config/state so you never pollute the user's ~/.bv-qwen4
 export BV_QWEN4_HOME="$PWD/work_eval/bv_home"
@@ -127,7 +127,7 @@ python3 "$PKG/bin/verify_qwen4_parity.py" --audit-receipt bench_receipt.json
 "$PKG/bv-qwen4" chat --capsule minbpe --profile exact --max-tokens 768 --json \
   --prompt "Why does the tokenizer count four occurrences of aa in aaaaa, but perform only two replacements during the first merge? Show the exact implementation in minbpe/base.py responsible and state the resulting integer token ID sequence."
 ```
-Verify: `capsule_facts` contains verbatim `def get_stats` & `def merge`; `model_output` explains overlapping pair counting vs non-overlapping replacement and states `[256, 256, 97]`.
+Verify: `capsule_facts` references `minbpe/base.py` with verbatim `def merge` (and `get_stats`/pair-counting context); `model_output` explains overlapping pair counting vs non-overlapping replacement and states `[256, 256, 97]`.
 
 ### 4.3 Cold-Restart `.fpq38` Cryptographic Snapshot Continuation
 ```bash
@@ -152,7 +152,7 @@ Run any inference or capsule command under `strace -f -e trace=connect,sendto,re
 | `bv-qwen4 doctor` / `self-test --skip-model` | Default JSON | Yes | `0` on PASS, `1` on FAIL |
 | `bv-qwen4 guide "<q>"` | `--json` | Yes | `0` |
 | `bv-qwen4 capsules <list\|doctor\|query\|inspect\|eval>` | Default JSON | Yes | `0` (`40` on tampered cert/lic) |
-| `bv-qwen4 setup-model --import ...` | Default JSON | Yes | `0` if `ready: true`, `1` if incomplete |
-| `bv-qwen4 bench --runs N --json` | `--json` | Yes | `0` |
-| `bv-qwen4 chat --prompt "..." --json` | `--json` | Yes (omit `--prompt` for REPL) | `0` |
+| `bv-qwen4 setup-model --import ...` | Default JSON | Yes | `0` if `ready: true`, `1` if incomplete (never overwrites existing valid `config.json`) |
+| `bv-qwen4 bench --runs N [--threads T] --json` | `--json` | Yes | `0` |
+| `bv-qwen4 chat --prompt "..." [--threads T] --json` | `--json` | Yes (omit `--prompt` for REPL) | `0` |
 | `verify_qwen4_parity.py --audit-receipt <f>` | — | Yes (fails closed on empty JSON) | `0` on PASS, `1` on FAIL |

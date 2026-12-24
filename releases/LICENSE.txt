@@ -1,4 +1,4 @@
-BYTEVERITY SOFTWARE & EVALUATION LICENCE (v2.0.2 — Public Distribution)
+BYTEVERITY SOFTWARE & EVALUATION LICENCE (v2.0.3 — Public Distribution)
 Product Scope: ByteVerity Native Qwen4-35B-A3B with Connect 2.0 (Offline CPU Inference Product)
 
 Copyright (c) 2026 ByteVerity. All rights reserved.

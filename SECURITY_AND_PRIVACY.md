@@ -1,4 +1,4 @@
-# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.2)
+# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.3)
 
 Never take a vendor's word for offline privacy, binary hygiene, or cryptographic integrity. Every check below can be run locally before you trust a single binary with your prompts or files.
 
@@ -16,7 +16,7 @@ sha256sum -c SHA256SUMS.txt          # on macOS: shasum -a 256 -c SHA256SUMS.txt
 # Note: macOS /usr/bin/openssl is LibreSSL (lacks -rawin); use Homebrew OpenSSL 3:
 #   OPENSSL_BIN="$(brew --prefix openssl@3)/bin/openssl"
 OPENSSL_BIN="${OPENSSL_BIN:-openssl}"
-for f in bv-qwen4-2.0.2-*.tar.gz bv-qwen4-2.0.2-*.zip SHA256SUMS.txt; do
+for f in bv-qwen4-2.0.3-*.tar.gz bv-qwen4-2.0.3-*.zip SHA256SUMS.txt; do
   "$OPENSSL_BIN" pkeyutl -verify -pubin -inkey BYTEVERITY_RELEASE_PUBKEY.pem -rawin -in "$f" -sigfile "${f}.sig"
 done
 ```
@@ -53,15 +53,15 @@ readelf -V ./bv-qwen4 ./bin/bv-qwen4-engine ./bin/bv-pack-bf16 ./bin/bv-pack-q4 
 
 ---
 
-## 4. Recompile the MIT Certificate Verifier From Source
+## 4. Recompile the MIT `.bvcert` Receipt & Witness Verifier From Source
 
-`bin/bv_cert_verify.cpp` is bundled verbatim in every release archive and in `tools/` under the **MIT License** (single self-contained C++20 file, zero external dependencies). You do not have to trust our prebuilt `bin/bv-cert-verify`:
+`bin/bv_cert_verify.cpp` is bundled verbatim in every release archive and in `tools/` under the **MIT License** (single self-contained C++20 file, zero external dependencies). It independently verifies tamper-evident `PAYLOAD_SHA256` integrity, `.bvcert` v1.0 schema structure, and non-empty witness/audit fields *(distinct from Ed25519 digital signatures, which protect release archives in §1 and offline `.bvlic` entitlements in §5)*. You do not have to trust our prebuilt `bin/bv-cert-verify`:
 
 ```bash
 g++ -O3 -std=c++20 ./bin/bv_cert_verify.cpp -o /tmp/my-bv-cert-verify
 /tmp/my-bv-cert-verify --self-test
 
-# Emit a fresh .bvcert proof from a bundled capsule and verify it with YOUR compiled binary:
+# Emit a fresh .bvcert receipt from a bundled capsule and verify it with YOUR compiled binary:
 ./bv-qwen4 capsules eval --capsule personal-finance-toolkit --rule simple_interest_maturity \
   --inputs '{"principal":10000,"annual_rate_pct":6.5,"years":3}' --emit-cert /tmp/test.bvcert
 /tmp/my-bv-cert-verify /tmp/test.bvcert

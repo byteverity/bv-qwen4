@@ -1,4 +1,4 @@
-# Benchmarks & Reproducible Evidence — ByteVerity `bv-qwen4` (v2.0.2)
+# Benchmarks & Reproducible Evidence — ByteVerity `bv-qwen4` (v2.0.3)
 
 All throughput and memory figures below were collected locally, **CPU-only, zero GPU, zero cloud calls**, inside strict Linux cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes/containers (`0 B` OS swap, `0` OOM kills).
 
