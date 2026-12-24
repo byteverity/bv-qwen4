@@ -1,5 +1,5 @@
 THIRD-PARTY OPEN-SOURCE & MODEL LICENCE NOTICES
-ByteVerity Native Qwen4-35B-A3B with Connect 2.0 (v2.0.3)
+ByteVerity Native Qwen4-35B-A3B with Connect 2.0 (v2.0.4)
 ================================================================================
 Verbatim licence texts are bundled in `LICENSES/Apache-2.0.txt`, `LICENSES/MIT.txt`,
 and `LICENSES/BSD-3-Clause.txt`.

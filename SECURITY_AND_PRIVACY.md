@@ -1,4 +1,4 @@
-# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.3)
+# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.4)
 
 Never take a vendor's word for offline privacy, binary hygiene, or cryptographic integrity. Every check below can be run locally before you trust a single binary with your prompts or files.
 
@@ -16,7 +16,7 @@ sha256sum -c SHA256SUMS.txt          # on macOS: shasum -a 256 -c SHA256SUMS.txt
 # Note: macOS /usr/bin/openssl is LibreSSL (lacks -rawin); use Homebrew OpenSSL 3:
 #   OPENSSL_BIN="$(brew --prefix openssl@3)/bin/openssl"
 OPENSSL_BIN="${OPENSSL_BIN:-openssl}"
-for f in bv-qwen4-2.0.3-*.tar.gz bv-qwen4-2.0.3-*.zip SHA256SUMS.txt; do
+for f in bv-qwen4-2.0.4-*.tar.gz bv-qwen4-2.0.4-*.zip SHA256SUMS.txt; do
   "$OPENSSL_BIN" pkeyutl -verify -pubin -inkey BYTEVERITY_RELEASE_PUBKEY.pem -rawin -in "$f" -sigfile "${f}.sig"
 done
 ```
