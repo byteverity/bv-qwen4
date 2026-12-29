@@ -1,4 +1,4 @@
-# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.0.4)
+# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.0.5)
 
 If a human handed you this repository and asked *"Can you get this running on my machine and show me whether it does what they claim?"*, follow this workflow in order. Every command is **non-interactive**, emits **machine-readable JSON** (including structured `{"ok": false, "error": "...", "exit_code": N}` error payloads on `--json` / JSON-default commands), and separates **three independent completion milestones**:
 
@@ -10,7 +10,7 @@ If a human handed you this repository and asked *"Can you get this running on my
 
 ## Step 0: Define Paths & Auto-Select the Safe Weight Tier (5 seconds)
 
-**Critical storage guardrail:** Never write weights or packed layers (`21–47 GiB`) to RAM-backed `tmpfs` (check `df -Th /tmp`). Pick a local NVMe disk directory for `WORK_DIR`:
+**Critical storage guardrail:** Never write weights or packed layers (`21–47 GiB`) to RAM-backed `tmpfs` (on Linux check `df -Th /tmp`; on macOS check `df -h /tmp`). Pick a local NVMe disk directory for `WORK_DIR`:
 
 ```bash
 export WORK_DIR="$PWD/work_eval"
@@ -34,8 +34,8 @@ Check installed RAM and free disk space on `$WORK_DIR` before downloading anythi
 | *Under 55 GiB disk or 8 GiB RAM* | — | — | `< 55 GiB` | `< 8 GiB` | Complete **Milestone 1 only** (zero-model) |
 
 ```bash
-# Quick programmatic check once $PKG is unpacked in Step 1:
-FREE_GB=$(df -BG "$WORK_DIR" | awk 'NR==2 {gsub(/G/,"",$4); print $4}')
+# Quick cross-platform programmatic check (works identically on Linux & macOS) once $PKG is unpacked in Step 1:
+FREE_GB=$(python3 -c "import shutil,sys; print(shutil.disk_usage(sys.argv[1]).free // (1024**3))" "$WORK_DIR")
 RAM_GB=$("$PKG/bv-qwen4" setup-model --check-hardware | python3 -c "import sys,json; print(int(json.load(sys.stdin)['effective_ram_gib']))")
 "$PKG/bv-qwen4" capsules eval --capsule ask-byteverity --rule preflight_hardware_check \
   --inputs "{\"ram_gb\":${RAM_GB},\"free_disk_gb\":${FREE_GB}}"
@@ -43,21 +43,29 @@ RAM_GB=$("$PKG/bv-qwen4" setup-model --check-hardware | python3 -c "import sys,j
 
 ---
 
-## Step 1: Verify & Unpack Release Archive (Milestone 1 Prep)
+## Step 1: Fetch, Verify & Unpack Release Archive (Milestone 1 Prep)
 
-Pick the archive matching OS/arch in `releases/`: `linux-x86_64`, `linux-arm64`, `darwin-arm64`, `darwin-x86_64` (`.tar.gz`), or `windows-x86_64`, `windows-arm64` (`.zip`).
+Pick the archive matching OS/arch: `linux-x86_64`, `linux-arm64`, `darwin-arm64`, `darwin-x86_64` (`.tar.gz`), or `windows-x86_64`, `windows-arm64` (`.zip`).
 
 ```bash
-# Linux (for macOS use `shasum -a 256 -c` and `"$(brew --prefix openssl@3)/bin/openssl"` for -rawin)
-(cd releases && sha256sum -c SHA256SUMS.txt)
-openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
-  -in releases/bv-qwen4-2.0.4-linux-x86_64.tar.gz \
-  -sigfile releases/bv-qwen4-2.0.4-linux-x86_64.tar.gz.sig
+# Option A: Clone the repository (includes all 6 archives, SHA256SUMS.txt, .sig files & tools/ in releases/):
+git clone --depth 1 https://github.com/byteverity/bv-qwen4.git && cd bv-qwen4
 
-tar -xzf releases/bv-qwen4-2.0.4-linux-x86_64.tar.gz -C "$WORK_DIR"
-export PKG="$WORK_DIR/bv-qwen4-2.0.4-linux-x86_64"
+# Option B: Fetch a single platform archive (~5.5 MB) + signature + pubkey from GitHub Releases (no git clone needed):
+#   BASE="https://github.com/byteverity/bv-qwen4/releases/download/v2.0.5"
+#   mkdir -p releases && (cd releases && curl -fLO "$BASE/bv-qwen4-2.0.5-linux-x86_64.tar.gz" \
+#     -O "$BASE/bv-qwen4-2.0.5-linux-x86_64.tar.gz.sig" -O "$BASE/BYTEVERITY_RELEASE_PUBKEY.pem" -O "$BASE/SHA256SUMS.txt")
+
+# Verify SHA-256 & Ed25519 signature (on macOS use `shasum -a 256 -c` and `"$(brew --prefix openssl@3)/bin/openssl"` for -rawin):
+(cd releases && sha256sum -c --ignore-missing SHA256SUMS.txt)
+openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
+  -in releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz \
+  -sigfile releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz.sig
+
+tar -xzf releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz -C "$WORK_DIR"
+export PKG="$WORK_DIR/bv-qwen4-2.0.5-linux-x86_64"
 ```
-*(Windows PowerShell note: `Expand-Archive releases\bv-qwen4-2.0.4-windows-x86_64.zip -DestinationPath .\work_eval` creates `.\work_eval\bv-qwen4-2.0.4-windows-x86_64\`, containing `verify_offline.ps1` and `bv-qwen4.exe`.)*
+*(Windows PowerShell note: `Expand-Archive releases\bv-qwen4-2.0.5-windows-x86_64.zip -DestinationPath .\work_eval` creates `.\work_eval\bv-qwen4-2.0.5-windows-x86_64\`, containing `verify_offline.ps1` and `bv-qwen4.exe`.)*
 
 ---
 
@@ -67,9 +75,13 @@ export PKG="$WORK_DIR/bv-qwen4-2.0.4-linux-x86_64"
 # 1. Full offline self-test (all 7 AEAD capsules, perpetual 2099 licence, MIT bv-cert-verify, train boundary)
 "$PKG/verify_offline.sh"
 
-# 2. Linux x86-64 binary portability & ISA audit (confirm ZMM=0 and 0 GLIBC/GLIBCXX deps)
+# 2. Binary portability & ISA audit:
+#    - Linux x86-64 (confirm ZMM=0 AVX2-only and 0 GLIBC/GLIBCXX deps):
 python3 "$PKG/bin/verify_qwen4_parity.py" --check-binary-avx2 "$PKG/bin/bv-qwen4-engine"
 readelf -V "$PKG/bin/bv-qwen4-engine" "$PKG/bin/bv-cert-verify" "$PKG/bin/bv-pack-bf16" "$PKG/bin/bv-pack-q4"
+#    - macOS Apple Silicon (darwin-arm64; confirm zero external dylibs beyond /usr/lib/libSystem.B.dylib):
+#      otool -L "$PKG/bin/bv-qwen4-engine" "$PKG/bin/bv-pack-bf16" "$PKG/bin/bv-pack-q4" "$PKG/bin/bv-cert-verify"
+#      (If downloaded via a web browser on macOS, first run: xattr -dr com.apple.quarantine "$PKG")
 
 # 3. Optional: recompile MIT bv_cert_verify.cpp from source & run its self-test
 g++ -O3 -std=c++20 "$PKG/bin/bv_cert_verify.cpp" -o "$WORK_DIR/rebuilt_bv_cert_verify" && "$WORK_DIR/rebuilt_bv_cert_verify" --self-test
@@ -97,7 +109,7 @@ Exposes read-only MCP capsule query/inspect/eval tools over JSON-RPC stdio so MC
 
 ## Step 3: Milestone 2 — Verify, Pack & Attach Weights (Pick Tier From Step 0)
 
-Check for existing local weights first (original files are read-only and never modified). In `--verify-weights`, `--quick` checks exact byte sizes of all shards + SHA-256 of metadata `< 50 MiB`; omit `--quick` to SHA-256 hash every multi-GB shard.
+Check for existing local weights first (original files are read-only and never modified). All verification and packing scripts use **Python 3 stdlib only** (zero `pip` packages beyond `huggingface_hub` for `hf download`). Typical 1-time local pack wall time on NVMe: **~1–3 min (Q4)**, **~2–4 min (FP8)**, **~3–6 min (BF16)**. In `--verify-weights`, `--quick` checks exact byte sizes of all shards + SHA-256 of metadata `< 50 MiB`; omit `--quick` to SHA-256 hash every multi-GB shard.
 
 ### Tier A: Lossless Unquantized BF16 (`~153 GiB` total disk, 16 GB RAM)
 ```bash
@@ -146,22 +158,29 @@ python3 "$PKG/bin/verify_qwen4_parity.py" --verify-weights "$DFLASH2_DIR" --weig
 ```
 
 ### 4.2 Hard 16 GiB RAM + 0-Swap 2-Pass Benchmark + MIT Independent Audit
+Uses canonical default `--max-tokens 280` so `U4_sys_prose` SHA-256 digests match `BENCHMARKS.md` *(note: Run 1 warms the S3-FIFO expert cache; Run 2+ reflects warm steady-state speed)*:
+
 ```bash
+# Linux (hard kernel cgroup v2 16 GiB RAM + 0-swap enforcement; without systemd-run use Docker --network=none --memory=16g --memory-swap=16g):
 systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 \
-  "$PKG/bv-qwen4" bench --runs 2 --profile exact --max-tokens 240 --json > "$WORK_DIR/bench_receipt.json"
+  "$PKG/bv-qwen4" bench --runs 2 --profile exact --json > "$WORK_DIR/bench_receipt.json"
+
+# macOS bare-metal equivalent (verify 0.00 MiB swap growth + OS peak RSS via /usr/bin/time -l):
+#   sysctl vm.swapusage
+#   /usr/bin/time -l "$PKG/bv-qwen4" bench --runs 2 --profile exact --json > "$WORK_DIR/bench_receipt.json"
+#   sysctl vm.swapusage
 
 # Independently executes 7 unit tests on U1_code_merge, validates U4 prose,
 # recomputes SHA-256s, checks cross-run repeatability and cgroup peak <= 16 GiB / swap == 0 / oom == 0
 python3 "$PKG/bin/verify_qwen4_parity.py" --audit-receipt "$WORK_DIR/bench_receipt.json"
 ```
-*(Without `systemd-run`, run inside Docker `--network=none --memory=16g --memory-swap=16g`.)*
 
 ### 4.3 Offline `minbpe` Grounded Code-Capsule Demo (~20–55 s CPU Prefill)
 ```bash
-"$PKG/bv-qwen4" chat --capsule minbpe --profile exact --max-tokens 768 --json \
+"$PKG/bv-qwen4" chat --capsule minbpe --profile exact --max-tokens 1024 --json \
   --prompt "Why does the tokenizer count four occurrences of aa in aaaaa, but perform only two replacements during the first merge? Show the exact implementation in minbpe/base.py responsible and state the resulting integer token ID sequence."
 ```
-Verify: `capsule_facts` references `minbpe/base.py` with verbatim `def merge` (and `get_stats`/pair-counting context); `model_output` explains overlapping pair counting vs. non-overlapping replacement and states `[256, 256, 97]`.
+Verify: `capsule_facts` references `minbpe/base.py` with verbatim `def merge` (`L25–41`) and `get_stats` signature/docstring context (`L13–22`); `model_output` explains overlapping pair counting vs. non-overlapping replacement (`i += 2`) and states `[256, 256, 97]`.
 
 ### 4.4 Cold-Restart `.fpq38` Cryptographic Snapshot Continuation
 ```bash
@@ -170,10 +189,11 @@ Verify: `capsule_facts` references `minbpe/base.py` with verbatim `def merge` (a
 "$PKG/bv-qwen4" chat --profile exact --max-tokens 48 --load-state "$BV_QWEN4_HOME/orion.fpq38" --json \
   --prompt "What is the secret codename I asked you to remember?"
 ```
-Verify: Turn 2 runs in a fresh process, restores `orion.fpq38` in ~300 ms, and `model_output` contains `ORION-9`.
+Verify: Turn 2 runs in a fresh process, restores the SHA-256-verified `orion.fpq38` snapshot (~300 ms snapshot I/O, plus cold engine boot + short prompt prefill), and `model_output` contains `ORION-9`. Flipping any byte in `orion.fpq38` fails closed with `SHA-256 integrity check failed (FPQ38_LOAD_REJECTED rc=-9)`.
 
 ### 4.5 Zero-Network Proof
-Run under `strace -f -e trace=connect,sendto,recvfrom,socket` or Docker `--network=none`: confirm `0` external `AF_INET`/`AF_INET6` `connect()` calls (`lo` only). *(Avoid `unshare -rn` on Ubuntu 24.04+ where AppArmor restricts unprivileged user namespaces.)*
+- **Linux:** Run under `strace -f -e trace=connect,sendto,recvfrom,socket` or Docker `--network=none`: confirm `0` external `AF_INET`/`AF_INET6` `connect()` calls (`lo` only). *(Avoid `unshare -rn` on Ubuntu 24.04+ where AppArmor restricts unprivileged user namespaces.)*
+- **macOS:** Disconnect Wi-Fi/Ethernet and confirm every offline command succeeds, or inspect active sockets with `lsof -nP -i -a -p <pid>` (`bv-qwen4 web` binds strictly `127.0.0.1:<port>`, inference engine opens zero sockets).
 
 ---
 
@@ -215,7 +235,8 @@ Run under `strace -f -e trace=connect,sendto,recvfrom,socket` or Docker `--netwo
 - **Interrupted or partial pack (`found N/40 valid layer files`):** Re-run `bv-pack-bf16-all.py`, `bv-pack-fp8.py`, or `bv-pack-q4-all.py` pointing at the same `--out-dir`; existing verified `embed_tokens.bf16` is skipped and layers are overwritten cleanly.
 - **Insufficient disk space mid-way:** Delete any partial `$PACK_DIR/bf16` or `$BF16_DIR` and fall back to **Tier C (`Q4`, ~55 GiB total)** or stop at **Milestone 1** (zero-model verification).
 - **Web UI already running when model is imported:** No restart needed—`bv-qwen4 web` dynamically reloads `config.json` on `/api/status` and `/api/chat`.
-- **macOS `openssl pkeyutl -rawin` error:** Apple's `/usr/bin/openssl` is LibreSSL; run `"$(brew --prefix openssl@3)/bin/openssl"` instead.
+- **macOS `openssl pkeyutl -rawin` error:** Apple's `/usr/bin/openssl` is LibreSSL; install via `brew install openssl@3` and run `"$(brew --prefix openssl@3)/bin/openssl"` (or Homebrew `openssl` on `PATH`) instead.
+- **macOS Gatekeeper warning on browser downloads:** Binaries are ad-hoc signed (`Signature=adhoc`); if downloaded via Safari/Chrome instead of `curl`/`git clone`, clear the quarantine attribute with `xattr -dr com.apple.quarantine "$PKG"`.
 
 ---
 

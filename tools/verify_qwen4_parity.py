@@ -391,6 +391,13 @@ def check_binary_avx2(elf_path: Path) -> int:
     if not objdump:
         print("objdump not found; skipping ZMM scan", file=sys.stderr)
         return 2
+    fh = subprocess.run([objdump, "-f", str(elf_path)], capture_output=True, text=True)
+    hdr = (fh.stdout + fh.stderr).lower()
+    if any(k in hdr for k in ("arm64", "aarch64")) and "x86-64" not in hdr and "x86_64" not in hdr:
+        print(f"=== Binary ISA Audit: {elf_path.name} ===", file=sys.stderr)
+        print("  ERROR: --check-binary-avx2 applies only to x86-64 binaries (detected ARM64/AArch64).", file=sys.stderr)
+        print("  On macOS Apple Silicon, verify binary linkage with: otool -L <binary>", file=sys.stderr)
+        return 2
     p = subprocess.run([objdump, "-d", str(elf_path)], capture_output=True, text=True, check=True)
     zmm_hits = len(re.findall(r"\bzmm\d+\b", p.stdout))
     ymm_hits = len(re.findall(r"\bymm\d+\b", p.stdout))
@@ -400,6 +407,9 @@ def check_binary_avx2(elf_path: Path) -> int:
     if zmm_hits != 0:
         print("  FAIL: AVX-512 ZMM instructions detected (not portable to AVX2-only laptops)!", file=sys.stderr)
         return 1
+    if ymm_hits == 0:
+        print("  FAIL: 0 AVX2 (ymm*) instructions disassembled — verify target is an x86-64 binary!", file=sys.stderr)
+        return 2
     print("  PASS: ZMM=0 (strictly portable to consumer AVX2 laptops)")
     return 0
 

@@ -1,4 +1,4 @@
-# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.4)
+# Security, Privacy & Independent Audit Guide — ByteVerity `bv-qwen4` (v2.0.5)
 
 Never take a vendor's word for offline privacy, binary hygiene, or cryptographic integrity. Every check below can be run locally before you trust a single binary with your prompts or files.
 
@@ -16,7 +16,7 @@ sha256sum -c SHA256SUMS.txt          # on macOS: shasum -a 256 -c SHA256SUMS.txt
 # Note: macOS /usr/bin/openssl is LibreSSL (lacks -rawin); use Homebrew OpenSSL 3:
 #   OPENSSL_BIN="$(brew --prefix openssl@3)/bin/openssl"
 OPENSSL_BIN="${OPENSSL_BIN:-openssl}"
-for f in bv-qwen4-2.0.4-*.tar.gz bv-qwen4-2.0.4-*.zip SHA256SUMS.txt; do
+for f in bv-qwen4-2.0.5-*.tar.gz bv-qwen4-2.0.5-*.zip SHA256SUMS.txt; do
   "$OPENSSL_BIN" pkeyutl -verify -pubin -inkey BYTEVERITY_RELEASE_PUBKEY.pem -rawin -in "$f" -sigfile "${f}.sig"
 done
 ```
@@ -25,7 +25,7 @@ done
 
 ## 2. Verify Zero AVX-512 (`ZMM=0`) & 100% Static Linux Binaries
 
-All 6 Linux x86-64 binaries (`bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-bf16`, `bin/bv-pack-q4`, `bin/bv-connect-run`, `bin/bv-cert-verify`) are **100% statically linked** (zero `glibc`, `libstdc++`, or `libgomp` runtime dependencies) and compiled with **`ZMM=0`** (AVX2/FMA/F16C only):
+All 6 Linux x86-64 binaries (`bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-bf16`, `bin/bv-pack-q4`, `bin/bv-connect-run`, `bin/bv-cert-verify`) are **100% statically linked** (zero `glibc`, `libstdc++`, or `libgomp` runtime dependencies) and compiled with **`ZMM=0`** (AVX2/FMA/F16C only; Windows `x86_64` engine is also build-audited `ZMM=0`). On macOS `darwin-arm64`, `otool -L ./bin/bv-qwen4-engine` links strictly `/usr/lib/libSystem.B.dylib` only (runtime-dispatched `SME2` on M4–M6; zero SME/SVE instructions executed on M1–M3). The local loopback Web UI (`127.0.0.1`) enforces `POST`, loopback `Origin`, `Content-Type: application/json`, and request body/header limits on all `/api/*` mutation/query endpoints.
 
 ```bash
 # 1. Confirm zero AVX-512 (zmm*) instructions across all native x86-64 C/C++ binaries
@@ -43,11 +43,13 @@ readelf -V ./bv-qwen4 ./bin/bv-qwen4-engine ./bin/bv-pack-bf16 ./bin/bv-pack-q4 
 ## 3. Verify Zero Network Activity & Zero Telemetry
 
 1. **Kernel network namespace isolation:** Run `./verify_offline.sh`, `./bv-qwen4 guide`, `./bv-qwen4 chat`, or `./bv-qwen4 bench` inside `docker run --network=none ...` where `/proc/net/dev` contains **only `lo`** (on Linux hosts without AppArmor userns restrictions, `unshare -rn` works too). Every feature continues working identically.
-2. **Syscall audit (`strace`):**
-   ```bash
-   strace -f -e trace=connect,sendto,recvfrom,socket ./bv-qwen4 self-test --skip-model 2>&1 | grep -E "AF_INET|AF_INET6"
-   # Expected: zero external IPv4/IPv6 network connections
-   ```
+2. **Syscall & Socket Audit:**
+   - **Linux (`strace`):**
+     ```bash
+     strace -f -e trace=connect,sendto,recvfrom,socket ./bv-qwen4 self-test --skip-model 2>&1 | grep -E "AF_INET|AF_INET6"
+     # Expected: zero external IPv4/IPv6 network connections
+     ```
+   - **macOS:** Disconnect Wi-Fi/Ethernet (every offline command works identically), or audit live sockets with `lsof -nP -i -a -p <pid>` (`bv-qwen4 web` listens strictly on `127.0.0.1:<port>`, inference engine opens zero sockets).
 3. **Web UI binding (`bv-qwen4 web`):** Hard-coded strictly to `127.0.0.1:<port>` (loopback only, never `0.0.0.0`).
 4. **Local log disclosure (`bv-connect-run`):** `bin/bv-connect-run` imports zero `net/http` or outbound network packages. It writes an optional local audit log only if explicitly configured via local path; default execution writes nothing outside your working directory / `~/.bv-qwen4`.
 
