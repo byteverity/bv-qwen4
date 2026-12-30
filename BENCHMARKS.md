@@ -1,6 +1,6 @@
-# Benchmarks & Reproducible Evidence — ByteVerity `bv-qwen4` (v2.0.5)
+# Benchmarks & Reproducible Evidence — ByteVerity `bv-qwen4` (v2.1.0)
 
-All throughput and memory figures below were collected locally, **CPU-only, zero GPU, zero cloud calls**—on Linux inside strict cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes (`0 B` OS swap, `0` OOM kills), and on macOS bare-metal Apple M6 (`24 GiB` unified RAM, `0.00 MiB` swap growth).
+All throughput and memory figures below were collected locally, **zero cloud calls**—on Linux **CPU-only** inside strict cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes (`0 B` OS swap, `0` OOM kills), and on macOS bare-metal Apple M6 (`24 GiB` idle + **10.0 GiB incompressible balloon simulating a 16 GB Apple M4** inside `<= 8.0–8.3 GiB` RSS, `0` swapouts) using `v2.1.0` auto-hybrid Metal+NEON (`--cpu-only` available anytime).
 
 ---
 
@@ -76,6 +76,26 @@ On the identical Intel Core i7-13620H laptop (`MemoryMax=16G`, `MemorySwapMax=0`
 - **`llama.cpp 1.2.0-dev` (`-lm none`):** Killed by Linux OOM killer in **26.2 s** (`oom_kill=1`).
 - **`llama.cpp 1.2.0-dev` (default `mmap`):** Page-cache thrashing inside the 16 GiB cap; timed out at **240.4 s** before completing `U1_code_merge`.
 - **ByteVerity `bv-qwen4` (`--profile exact`):** Completed `U1_code_merge` at **12.98 decode / 8.21 e2e tok/s** (`14.11 GiB` peak RAM, `0 B` swap, `0` OOM, `7/7` Python tests passed).
+
+### 2.5 Apple Silicon `v2.1.0` Measured Matrix (24 GiB Bare-Metal M6 + 10 GiB-Ballooned 16 GB M4 Simulation)
+
+All rows below were measured with `v2.1.0` (`otool -L` = `/usr/lib/libSystem.B.dylib` only, auto-hybrid Metal+NEON default). The **16 GB M4 Simulation** holds a live **10.0 GiB incompressible SplitMix64 RAM balloon** on the 24 GiB Apple M6 with `threads=8` and `<= 8.0 GiB` RSS budget (verified via `vm_stat` swapout & compressor deltas).
+
+| Environment | Weight Tier | Profile / Draft | Peak RSS | `U1` Code Decode (E2E) | `U4` Prose Decode (E2E) | `vm_stat` Swapouts / `det` | Notes |
+|---|---|---|---:|---|---|---:|---|
+| **16 GB M4 sim** (`10 GiB` balloon, 8t) | **UD-Q4_K_XL** | `exact` plain | **8.00 GiB** | **16.57** (`11.42` e2e) | **17.76** (`13.91` e2e) | **`0`** / `det=True` | `dComp=-30.0 MiB`, `U1=559ed5cd773c` |
+| **16 GB M4 sim** (`10 GiB` balloon, 8t) | **UD-Q4_K_XL** | `exact` + DFlash2 | **8.04 GiB** | **23.23** (`14.15` e2e) | **17.77** (`13.91` e2e) | **`0`** / `det=True` | **9×–23× faster** than `v2.0.5` 16 GB swap collapse (`~1–2.49 tok/s`) |
+| **16 GB M4 sim** (`10 GiB` balloon, 8t) | **Official FP8** | `exact` plain | **7.70 GiB** | **10.06** (`7.75` e2e) | **10.55** (`8.77` e2e) | **`0`** / `det=True` | `dComp=-258.9 MiB`, 3-way bit-exact `U1`/`U4` |
+| **16 GB M4 sim** (`10 GiB` balloon, 8t) | **Official FP8** | `exact` + DFlash2 | **7.69 GiB** | **13.89** (`9.80` e2e) | **10.35** (`8.64` e2e) | **`0`** / `det=True` | `dComp=-14.9 MiB`, 3-way bit-exact `U1`/`U4` |
+| **16 GB M4 sim** (`10 GiB` balloon, 8t) | **Lossless BF16** | `exact` plain | **8.31 GiB** | **7.19** (`5.40` e2e) | **5.49** (`4.72` e2e) | `17` / `det=True` | 106 GiB unquantized BF16 inside 8.3 GiB RSS (`U4=89c8468f04d8`) |
+| **24 GiB M6** (bare-metal, 10t) | **UD-Q4_K_XL** | `exact` plain | **13.55 GiB** | **21.23** (`14.36` e2e) | **23.01** (`17.94` e2e) | **`0`** / `det=True` | `-1.7 GiB` RSS vs `v2.0.5` |
+| **24 GiB M6** (bare-metal, 10t) | **UD-Q4_K_XL** | `exact` + DFlash2 | **12.90 GiB** | **28.97** (`17.18` e2e) | **23.29** (`17.96` e2e) | `6` / `det=True` | `-2.2 GiB` RSS & `+5.5 tok/s` prose vs `v2.0.5` |
+| **24 GiB M6** (bare-metal, 10t) | **Official FP8** | `exact` plain (280t) | **10.85 GiB** | **12.95** (`9.58` e2e) | **13.16** (`11.56` e2e) | `6` / `det=True` | `-4.46 GiB` RSS vs `v2.0.5`; MIT 280t `AUDIT PASSED` (`4/4`) |
+| **24 GiB M6** (bare-metal, 10t) | **Official FP8** | `exact` + DFlash2 | **12.01 GiB** | **15.54** (`10.33` e2e) | **12.57** (`10.08` e2e) | `2` / `det=True` | `-2.94 GiB` RSS vs `v2.0.5`; 3-way bit-exact SHA |
+| **24 GiB M6** (bare-metal, 10t) | **Lossless BF16** | `exact` plain (Metal) | **13.11 GiB** | **9.77** (`6.70` e2e) | **7.62** (`6.18` e2e) | `3` / `det=True` | Coalesced Metal 4 (`+10.8%` U1 vs CPU `8.82`), `-2.0 GiB` RSS |
+| **24 GiB M6** (bare-metal, 10t) | **Lossless BF16** | `exact` + DFlash2 | **12.18 GiB** | **10.55–11.81** (`7.1–7.5` e2e) | **7.95–9.15** (`6.6–7.3` e2e) | `5` / `det=True` | `-2.07 GiB` RSS vs `v2.0.5`, `det=True` |
+| **24 GiB M6** (bare-metal, 10t) | **Lossless BF16** | `fast-m4` (opt-in) | **12.87 GiB** | **12.51** (`6.03` e2e) | **11.34** (`7.29` e2e) | `10` / `det=False` | Opt-in 2-tier Warm Good-Zaremba INT4 (`+48.8%` BF16 prose vs plain) |
+| **24 GiB M6 live spike** (`+12.5 GiB` mid-run) | **UD-Q4_K_XL** | `exact` plain | **11.00 GiB** | **18.28** | **21.47** | `rc=0` / `det=True` | `BvMacosMemGov` dynamic memory-spike resilience verified |
 
 ---
 

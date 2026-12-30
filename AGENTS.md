@@ -1,4 +1,4 @@
-# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.0.5)
+# `AGENTS.md` — Non-Interactive Guide for Coding Agents Evaluating ByteVerity `bv-qwen4` (v2.1.0)
 
 If a human handed you this repository and asked *"Can you get this running on my machine and show me whether it does what they claim?"*, follow this workflow in order. Every command is **non-interactive**, emits **machine-readable JSON** (including structured `{"ok": false, "error": "...", "exit_code": N}` error payloads on `--json` / JSON-default commands), and separates **three independent completion milestones**:
 
@@ -52,20 +52,20 @@ Pick the archive matching OS/arch: `linux-x86_64`, `linux-arm64`, `darwin-arm64`
 git clone --depth 1 https://github.com/byteverity/bv-qwen4.git && cd bv-qwen4
 
 # Option B: Fetch a single platform archive (~5.5 MB) + signature + pubkey from GitHub Releases (no git clone needed):
-#   BASE="https://github.com/byteverity/bv-qwen4/releases/download/v2.0.5"
-#   mkdir -p releases && (cd releases && curl -fLO "$BASE/bv-qwen4-2.0.5-linux-x86_64.tar.gz" \
-#     -O "$BASE/bv-qwen4-2.0.5-linux-x86_64.tar.gz.sig" -O "$BASE/BYTEVERITY_RELEASE_PUBKEY.pem" -O "$BASE/SHA256SUMS.txt")
+#   BASE="https://github.com/byteverity/bv-qwen4/releases/download/v2.1.0"
+#   mkdir -p releases && (cd releases && curl -fLO "$BASE/bv-qwen4-2.1.0-linux-x86_64.tar.gz" \
+#     -O "$BASE/bv-qwen4-2.1.0-linux-x86_64.tar.gz.sig" -O "$BASE/BYTEVERITY_RELEASE_PUBKEY.pem" -O "$BASE/SHA256SUMS.txt")
 
 # Verify SHA-256 & Ed25519 signature (on macOS use `shasum -a 256 -c` and `"$(brew --prefix openssl@3)/bin/openssl"` for -rawin):
 (cd releases && sha256sum -c --ignore-missing SHA256SUMS.txt)
 openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
-  -in releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz \
-  -sigfile releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz.sig
+  -in releases/bv-qwen4-2.1.0-linux-x86_64.tar.gz \
+  -sigfile releases/bv-qwen4-2.1.0-linux-x86_64.tar.gz.sig
 
-tar -xzf releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz -C "$WORK_DIR"
-export PKG="$WORK_DIR/bv-qwen4-2.0.5-linux-x86_64"
+tar -xzf releases/bv-qwen4-2.1.0-linux-x86_64.tar.gz -C "$WORK_DIR"
+export PKG="$WORK_DIR/bv-qwen4-2.1.0-linux-x86_64"
 ```
-*(Windows PowerShell note: `Expand-Archive releases\bv-qwen4-2.0.5-windows-x86_64.zip -DestinationPath .\work_eval` creates `.\work_eval\bv-qwen4-2.0.5-windows-x86_64\`, containing `verify_offline.ps1` and `bv-qwen4.exe`.)*
+*(Windows PowerShell note: `Expand-Archive releases\bv-qwen4-2.1.0-windows-x86_64.zip -DestinationPath .\work_eval` creates `.\work_eval\bv-qwen4-2.1.0-windows-x86_64\`, containing `verify_offline.ps1` and `bv-qwen4.exe`.)*
 
 ---
 

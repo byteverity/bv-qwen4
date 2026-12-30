@@ -1,6 +1,6 @@
-# Run Qwen4-35B-A3B on Your Existing Computer (`bv-qwen4` v2.0.5)
+# Run Qwen4-35B-A3B on Your Existing Computer (`bv-qwen4` v2.1.0)
 
-**CPU-only. Zero GPU. Zero OS swap. 100% offline after setup.**
+**Zero discrete GPU required (CPU-only on Linux/Windows; optional zero-copy Metal 4 hybrid on Apple Silicon with `--cpu-only`). Zero OS swap. 100% offline after setup.**
 
 Run unmodified Apache-2.0 **Qwen4-35B-A3B** (35B main parameters, ~3B activated per token; **106 GiB** original BF16 repository) under a **16 GiB RAM** limit with **zero weight quantization** (`0` bits dropped), or run the official **FP8** edition in 16 GiB or **Q4** edition in **8–16 GiB RAM**—alongside 7 prebuilt offline **Connect 2.0** knowledge & repository capsules, a loopback-only Web UI, and open-source MIT verification tools.
 
@@ -17,20 +17,20 @@ Run unmodified Apache-2.0 **Qwen4-35B-A3B** (35B main parameters, ~3B activated 
 
 All 7 offline capsules (`ask-byteverity`, `minbpe`, `nanogpt`, `llama-cpp`, `sqlite`, `valkey`, `personal-finance-toolkit`), deterministic rule evaluation, MIT `bv-cert-verify`, and the local browser Web UI work **immediately with zero model weights downloaded**.
 
-Download a single ~5.5 MB platform archive from [GitHub Releases (`v2.0.5`)](https://github.com/byteverity/bv-qwen4/releases/tag/v2.0.5) (below), or clone the repo (`git clone --depth 1 https://github.com/byteverity/bv-qwen4.git && cd bv-qwen4`, where all 6 archives and `.sig` files live in `releases/`).
+Download a single ~5.5 MB platform archive from [GitHub Releases (`v2.1.0`)](https://github.com/byteverity/bv-qwen4/releases/tag/v2.1.0) (below), or clone the repo (`git clone --depth 1 https://github.com/byteverity/bv-qwen4.git && cd bv-qwen4`, where all 6 archives and `.sig` files live in `releases/`).
 
 ### Linux (`x86_64` or `arm64` — 100% statically linked, `ZMM=0` AVX2-only)
 ```bash
-curl -fLO https://github.com/byteverity/bv-qwen4/releases/download/v2.0.5/bv-qwen4-2.0.5-linux-x86_64.tar.gz
-tar -xzf bv-qwen4-2.0.5-linux-x86_64.tar.gz && cd bv-qwen4-2.0.5-linux-x86_64
+curl -fLO https://github.com/byteverity/bv-qwen4/releases/download/v2.1.0/bv-qwen4-2.1.0-linux-x86_64.tar.gz
+tar -xzf bv-qwen4-2.1.0-linux-x86_64.tar.gz && cd bv-qwen4-2.1.0-linux-x86_64
 ./verify_offline.sh
 ./bv-qwen4 web --port 17840   # opens loopback-only http://127.0.0.1:17840 (works at 0 GB weights!)
 ```
 
-### macOS (`darwin-arm64` Apple Silicon M1–M6 with runtime-dispatched `SME2` on M4–M6, or `darwin-x86_64` Intel)
+### macOS (`darwin-arm64` Apple Silicon M1–M6 with runtime-dispatched `SME2` + zero-copy Metal 4 hybrid MoE, or `darwin-x86_64` Intel)
 ```bash
-curl -fLO https://github.com/byteverity/bv-qwen4/releases/download/v2.0.5/bv-qwen4-2.0.5-darwin-arm64.tar.gz
-tar -xzf bv-qwen4-2.0.5-darwin-arm64.tar.gz && cd bv-qwen4-2.0.5-darwin-arm64
+curl -fLO https://github.com/byteverity/bv-qwen4/releases/download/v2.1.0/bv-qwen4-2.1.0-darwin-arm64.tar.gz
+tar -xzf bv-qwen4-2.1.0-darwin-arm64.tar.gz && cd bv-qwen4-2.1.0-darwin-arm64
 # If downloaded via Safari/Chrome instead of curl (binaries are ad-hoc signed, not Apple-notarized):
 #   xattr -dr com.apple.quarantine .
 ./verify_offline.sh
@@ -39,9 +39,9 @@ tar -xzf bv-qwen4-2.0.5-darwin-arm64.tar.gz && cd bv-qwen4-2.0.5-darwin-arm64
 
 ### Windows (`windows-x86_64` PowerShell)
 ```powershell
-Invoke-WebRequest -Uri https://github.com/byteverity/bv-qwen4/releases/download/v2.0.5/bv-qwen4-2.0.5-windows-x86_64.zip -OutFile bv-qwen4-2.0.5-windows-x86_64.zip
-Expand-Archive bv-qwen4-2.0.5-windows-x86_64.zip -DestinationPath .\bv-qwen4-run
-cd .\bv-qwen4-run\bv-qwen4-2.0.5-windows-x86_64
+Invoke-WebRequest -Uri https://github.com/byteverity/bv-qwen4/releases/download/v2.1.0/bv-qwen4-2.1.0-windows-x86_64.zip -OutFile bv-qwen4-2.1.0-windows-x86_64.zip
+Expand-Archive bv-qwen4-2.1.0-windows-x86_64.zip -DestinationPath .\bv-qwen4-run
+cd .\bv-qwen4-run\bv-qwen4-2.1.0-windows-x86_64
 .\verify_offline.ps1
 .\bv-qwen4.exe web --port 17840
 ```
@@ -53,8 +53,8 @@ cd .\bv-qwen4-run\bv-qwen4-2.0.5-windows-x86_64
 # If you cloned the repo (all 6 archives + signatures are in releases/):
 (cd releases && sha256sum -c SHA256SUMS.txt)   # macOS: shasum -a 256 -c SHA256SUMS.txt
 openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -rawin \
-  -in releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz \
-  -sigfile releases/bv-qwen4-2.0.5-linux-x86_64.tar.gz.sig
+  -in releases/bv-qwen4-2.1.0-linux-x86_64.tar.gz \
+  -sigfile releases/bv-qwen4-2.1.0-linux-x86_64.tar.gz.sig
 # macOS note: /usr/bin/openssl is LibreSSL (lacks -rawin); use `"$(brew --prefix openssl@3)/bin/openssl"`.
 ```
 
@@ -62,7 +62,7 @@ openssl pkeyutl -verify -pubin -inkey releases/BYTEVERITY_RELEASE_PUBKEY.pem -ra
 
 **What `./verify_offline.sh` looks like (< 1 second, 0 GB weights, Wi-Fi off):**
 ```text
-bv-qwen4 2.0.5 (linux/amd64)
+bv-qwen4 2.1.0 (linux/amd64)
 [1/4] Checking train boundary...          OK: Training is available for enterprises.
 [2/4] Verifying all bundled capsules...   OK: All 7 capsules AEAD-verified and licence valid.
 [3/4] Running offline self-test...        PASS .../bvcert-*.bvcert [soundness=VERIFIED_EXACT 14.9 us]
@@ -179,28 +179,33 @@ systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 \
 
 ---
 
-## 5. Measured Performance Summary (Zero GPU, Zero Swap Growth, `0` OOM)
+## 5. Measured Performance Summary (Zero Discrete GPU, Zero Swap Growth, `0` OOM)
 
-Linux rows were measured inside strict cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes (`0 B` OS swap); Apple Silicon rows were measured on a bare-metal **24 GiB Apple M6 Mac mini** (`0.00 MiB` swap growth, CPU-only, zero manual flags, `otool -L` = `/usr/lib/libSystem.B.dylib` only). All default **`--profile exact`** runs pass independent MIT receipt & SHA-256 verification. Full tables—including **`e2e_tps` (with TTFT)**, cold boot times, `llama.cpp 1.2.0-dev` head-to-head results, and the 8 GiB `SWE-bench_Verified` 6-task subset—are in [`BENCHMARKS.md`](BENCHMARKS.md).
+Linux rows were measured inside strict cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes (`0 B` OS swap, CPU-only); Apple Silicon rows were measured on a bare-metal **24 GiB Apple M6 Mac mini** (`0.00 MiB` swap growth, default zero-copy Metal 4 + NEON hybrid with `--cpu-only` available, zero manual flags, `otool -L` = `/usr/lib/libSystem.B.dylib` only). All default **`--profile exact`** runs pass independent MIT receipt & SHA-256 verification. Full tables—including **`e2e_tps` (with TTFT)**, cold boot times, `llama.cpp 1.2.0-dev` head-to-head results, and the 8 GiB `SWE-bench_Verified` 6-task subset—are in [`BENCHMARKS.md`](BENCHMARKS.md).
 
 | Host (CPU / Threads / ISA) | Tier | RAM Limit (`0` Swap Growth) | DFlash2 | Peak RAM | Code (`U1`) Decode (E2E) | Prose (`U4`) Decode (E2E) | Notes |
 |---|---|---:|:---:|---:|---|---|---|
 | **Desktop** Ryzen 9 9950X3D2 (12t, `ZMM=0`) | **Lossless BF16** | **16 GiB** cgroup | No | 12.9–13.8 GiB | **8.4–9.1** tok/s | **7.1–7.4** tok/s | Unmodified `Qwen/Qwen4-35B-A3B` |
 | **Desktop** Ryzen 9 9950X3D2 (12t, `ZMM=0`) | **Lossless BF16** | **16 GiB** cgroup | Yes | 12.9–15.1 GiB | **11.9–13.6** (`7.7–8.7` e2e) | **6.4–6.9** (`5.8–6.3` e2e) | Same-host `0-ULP` identical to plain |
-| **Apple M6** Mac mini (10t, NEON + `SME2`) | **Lossless BF16** | **24 GiB** bare-metal | Yes | 13.9–14.3 GiB | **12.2–14.2** (`7.6–9.2` e2e) | **7.1–8.3** (`7.4` e2e) | `0.00 MiB` swap growth; bit-exact `U1` & `U4` match with AMD Ryzen |
+| **Apple M6** Mac mini (10t, `v2.1.0` Metal+NEON) | **Lossless BF16** | **24 GiB** bare-metal | Yes | **12.2–13.1 GiB** | **10.6–11.8** (`7.1–7.5` e2e; plain `9.77`) | **8.0–9.2** (`6.6–7.3` e2e) | `-2.0 GiB` RSS vs `v2.0.5`; `det=True`; `12.5/11.3` in opt-in `fast-m4` |
+| **Apple Silicon 16 GB sim** (8t, 10 GiB balloon) | **Lossless BF16** | **<= 8.3 GiB** RSS | No | **8.31 GiB** | **7.19** (`5.40` e2e) | **5.49** (`4.72` e2e) | 106 GiB unquantized BF16 inside 8.3 GiB RSS (`det=True`, 0-ULP) |
 | **Desktop** Ryzen 9 9950X3D2 (12t, `ZMM=0`) | **Official FP8** | **16 GiB** cgroup | Yes | 14.3–14.6 GiB | **19.5** (`13.2` e2e; plain `13.2`) | **11.6** (`10.5` e2e) | Recommended daily 16 GB desktop tier (`Qwen/Qwen4-35B-A3B-FP8`) |
-| **Apple M6** Mac mini (10t, NEON + `SME2`) | **Official FP8** | **24 GiB** bare-metal | Yes | 14.8–15.0 GiB | **21.1–24.3** (`13.0–15.2` e2e; plain `14.3`) | **11.0–14.8** (`10.3–13.2` e2e; plain `15.6`) | 3-way bit-exact `U1` & `U4` match (AMD↔Intel↔M6); `25.6` code in `fast` |
-| **Laptop** Intel i7-13620H (8t, AVX2-only) | **Official FP8** | **16 GiB** cgroup | Yes | 13.4–13.9 GiB | **7.56** (`4.89` e2e; plain `4.14`) | **4.29** (`3.90` e2e; plain `4.14`) | `v2.0.5` `+11.5–15.9%` vs `v2.0.4`; 3-way bit-exact SHA (`0 B` swap) |
-| **Apple M6** Mac mini (10t, NEON + `SME2`) | **UD-Q4_K_XL** | **24 GiB** bare-metal | Yes | 14.7–15.1 GiB | **22.0–31.2** (`14.7–18.2` e2e; up to `35.3` pk) | **16.2–17.8** (`14.5–15.5` e2e; plain `19.1`) | `0.00 MiB` swap growth; thermal range across cool vs. sustained runs |
+| **Apple M6** Mac mini (10t, `v2.1.0`) | **Official FP8** | **24 GiB** bare-metal | Yes | **10.9–12.0 GiB** | **15.5–18.2** (`10.3–11.5` e2e; plain `13.0`) | **12.6–13.2** (`10.1–11.6` e2e) | `-3.3 to -4.5 GiB` RSS vs `v2.0.5`; MIT 280t PASS; 3-way bit-exact SHA |
+| **Apple Silicon 16 GB sim** (8t, 10 GiB balloon) | **Official FP8** | **<= 8.0 GiB** RSS | Yes | **7.69 GiB** | **13.89** (`9.80` e2e; plain `10.06`) | **10.35** (`8.64` e2e; plain `10.55`) | **`0` swapouts**, `-14.9 MiB` comp; `det=True`; 3-way bit-exact SHA |
+| **Laptop** Intel i7-13620H (8t, AVX2-only) | **Official FP8** | **16 GiB** cgroup | Yes | 13.4–13.9 GiB | **7.21–7.56** (`4.89–5.04` e2e; plain `4.14`) | **4.29–4.61** (`3.90–3.97` e2e) | `v2.1.0` verified zero regression; 3-way bit-exact SHA (`0 B` swap) |
+| **Apple M6** Mac mini (10t, `v2.1.0`) | **UD-Q4_K_XL** | **24 GiB** bare-metal | Yes | **12.90 GiB** | **28.97** (`17.18` e2e; plain `21.23`) | **23.29** (`17.96` e2e; plain `23.01`) | `-2.2 GiB` RSS & `+5.5 tok/s` prose vs `v2.0.5`; `det=True` |
+| **Apple Silicon 16 GB sim** (8t, 10 GiB balloon) | **UD-Q4_K_XL** | **<= 8.0 GiB** RSS | Yes | **8.04 GiB** | **23.23** (`14.15` e2e; plain `16.57`) | **17.77** (`13.91` e2e; plain `17.76`) | **`0` swapouts**, `det=True`; **9×–23× faster** than `v2.0.5` 16 GB swap collapse |
 | **Laptop** Intel i7-13620H (8t, AVX2-only) | **UD-Q4_K_XL** | **16 GiB** cgroup | Yes | 14.11 GiB | **12.98** (`8.21` e2e) | **7.01** (`6.44` e2e) | `llama.cpp 1.2.0-dev`: OOM (26s) / timeout (240s) |
 | **Desktop** Ryzen 9 9950X3D2 (12t, `ZMM=0`) | **UD-Q4_K_XL** | **8 GiB** cgroup | Yes | 6.40 GiB | **21.33** (`14.77` e2e) | **11.57** (`10.64` e2e) | Same-host `0-ULP` identical to 16 GiB |
 
-> **Important clarification:** Linux measurements above used strict kernel cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes on machines with larger physical RAM (`O_DIRECT` bypassing OS page cache for packed experts), while Apple M6 measurements ran on bare-metal macOS (`24 GiB` unified RAM, `F_NOCACHE`, `0.00 MiB` swap growth). In multi-pass `bench`, Run 1 warms the S3-FIFO expert cache while Run 2+ reflects warm steady-state throughput. We welcome independent reports from bare-metal 16 GB desktops and laptops.
+> **Important clarification:** Linux measurements above used strict kernel cgroup v2 `MemoryMax` + `MemorySwapMax=0` scopes on machines with larger physical RAM (`O_DIRECT`), while Apple Silicon 16 GB rows were simulated on a 24 GiB Apple M6 holding a live **10.0 GiB incompressible SplitMix64 RAM balloon** (`<= 8.0 GiB` engine RSS ceiling, `8` threads, verified `0` swapouts via `vm_stat`). Pass `--cpu-only` on Apple Silicon to force pure CPU execution (`BV_METAL=0`) or `--profile fast-m4` for opt-in 2-tier Warm INT4 + cache-aware tail acceleration.
 
-### What's New in `v2.0.5`
-- **Native Apple Silicon (`darwin-arm64`) engine overhaul:** Runtime-dispatched 512-bit **`SME2`** prefill (`M4–M6`, single binary M1–M6 safe, `/usr/lib/libSystem.B.dylib` only), multi-row NEON FP8/BF16 + `SDOT` Q4 decode, heterogeneous dynamic scheduling, and fixed non-dropping async next-layer NVMe prefetching (`46.7%` FP8 / `57.8%` BF16 lookahead hits; **5.2–8.6× faster** than `v2.0.4` on Apple M6).
-- **Expert-cache probation & adaptive DFlash2 pre-draft gating:** Preserving probation residency in the global expert cache lifted Linux x86-64 Official FP8 throughput **`+11.5%` to `+15.9%`** (up to `+29.7%` peak, `-8.2%` to `-14.5%` TTFT) and Apple M6 BF16+DFlash2 prose **`+24.9%`** (`6.59 → 8.23` med, beating BF16 plain) with `0-ULP` exact parity.
-- **Correctness & security hardening:** Restored full verbatim `minbpe/base.py` `def merge` context in Connect capsule prompting, enforced exact FP32 recurrent-state checkpoints under `--profile exact`, chunked `io_uring` batches `>256`, added fail-closed weight-provenance checks for optional acceleration caches, skipped zero-weight inactive experts in `--profile fast`, checked full SHA-256 integrity first on `.fpq38` snapshot loads, hardened local Web UI with loopback `Origin`/`Content-Type: application/json`/`POST` CSRF checks & lock-free `/api/status`, and extended build-time `ZMM=0` checks to Windows x86-64.
+### What's New in `v2.1.0` (16 GB Apple Silicon Overhaul & Hardening)
+- **Base-trunk RAM surgery (`-2.2 to -4.5 GiB` RSS on macOS):** `mmap`/`munmap` transient weight loading eliminates ~970 MiB of dirty macOS `libmalloc` retention; `0-MiB` disk-backed `0-ULP` `lm_head` and Q4 `embed_tokens` + `16 KiB` `mmap` expert slabs (`MADV_FREE_REUSABLE`) bring peak RSS down to **7.7–8.3 GiB** on 16 GB Macs (`0` swapouts) and **10.9–13.1 GiB** on 24 GiB Macs.
+- **Proactive Zero-Swap macOS Memory Governor (`BvMacosMemGov`) + Fixed `--low-power`:** Monitors live Mach `HOST_VM_INFO64` memory availability, compressor growth, and swapouts to dynamically shed cold cache slots on live memory spikes (verified under a sudden **12.5 GiB mid-run balloon spike** at `18.3 / 21.5 tok/s`, `rc=0`, `det=True`). Fixed `PASSIVE` (`--low-power`) thread-pool wakeup and mid-region barrier spin + clean `atexit` pool teardown.
+- **Zero-Copy Apple Metal 4 Fused 2-Dispatch MoE (`--cpu-only` toggle):** Pure C11 + dynamic `dlopen` (`otool -L` remains strictly `/usr/lib/libSystem.B.dylib` only), cache-invariant auto-hybrid Metal+NEON routing (coalesced Metal on BF16 `S=1` `+10.8%` vs CPU; NEON `sdot` on Q4 `28.97 / 23.29 tok/s`; `0-ULP` `det=True` across every exact mode; explicit `BV_METAL=1` forces Metal across all formats).
+- **Cache-Coupled `SpecGate` + Opt-In `--profile fast-m4`:** Caps DFlash2 draft depth on tight-slot machines so speculation never thrashes the expert cache, and adds opt-in `--profile fast-m4` (parallelized online 2-tier Hot-Exact + Warm Good-Zaremba INT4-g64 + cache-aware tail gate delivering `12.51 / 11.34 tok/s` warm BF16 on M6).
+- **Forensic Runtime Hardening:** Eliminated zombie `lm_head` Metal buffer aliasing, enabled `fastMathEnabled=NO` + branch-safe Metal SiLU, validated `MTLCommandBufferStatusCompleted == 4`, fixed Warm ZI4 FP16 rounding carry, expanded LRAM scratch to 64 slots (`LZ4`), fixed post-shrink `alloc_cap` bounds in S3-FIFO/prefill, added EOF-safe aligned `disk_bf16` reads, hardened `atexit` pool shutdown, and fixed `BV_PREWARM_IDX` cache-index wiring.
 
 ---
 
@@ -218,7 +223,7 @@ We keep the underlying mathematical constructions and compiled native engine pro
 | `bin/bv-pack-bf16-all.py`, `bin/bv-pack-fp8.py` | **MIT** | Yes (Python stdlib) | Local BF16 & FP8 safetensors packing drivers |
 | `bin/bv-pack-q4-all.py` | **Apache-2.0** | Yes (Python stdlib) | Local Q4 GGUF header/tokenizer extractor + packer driver (credits `JustVugg/colibri`) |
 | `capsules/{minbpe,nanogpt,llama-cpp,sqlite,valkey}.bvcap` | **MIT / PD / BSD-3** | Verbatim upstream source inside | Offline repository reference capsules (exact SHAs in `THIRD_PARTY_NOTICES.txt`) |
-| `bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-{bf16,q4}`, `bin/bv-connect-run`, `capsules/{ask-byteverity,personal-finance-toolkit}.bvcap` | **ByteVerity Licence v2.0.5** | Compiled binary | Perpetual free offline personal use (Schedule A) & free evaluation/benchmarking (Schedule C) |
+| `bv-qwen4`, `bin/bv-qwen4-engine`, `bin/bv-pack-{bf16,q4}`, `bin/bv-connect-run`, `capsules/{ask-byteverity,personal-finance-toolkit}.bvcap` | **ByteVerity Licence v2.1.0** | Compiled binary | Perpetual free offline personal use (Schedule A) & free evaluation/benchmarking (Schedule C) |
 
 *(Repo `tools/` contains byte-identical copies of the MIT/Apache-2.0 scripts, manifests, and `bv_cert_verify.cpp` bundled inside each archive's `bin/` directory.)*
 
@@ -228,7 +233,7 @@ We keep the underlying mathematical constructions and compiled native engine pro
 
 - **Platform verification status:**
   - **Linux x86-64:** Verified end-to-end across full 40-layer BF16/FP8/Q4 benchmarks (`16 GiB` and `8 GiB` zero-swap cgroups, AMD desktop + Intel AVX2-only laptop).
-  - **macOS Apple Silicon (`darwin-arm64`):** Verified end-to-end on physical **Apple M6 (`24 GiB` RAM, macOS 27.3.1, CPU-only, `0.00 MiB` swap growth)** across full 40-layer **BF16, Official FP8, UD-Q4_K_XL** (36/36 exact runs MIT-audited PASS), native `bv-pack-bf16` & `bv-pack-q4` (`memcmp == 0`), and offline `minbpe` BF16 demo (`8.77 tok/s` decode), plus GitHub Actions `macos-15` CI checks.
+  - **macOS Apple Silicon (`darwin-arm64`):** Verified end-to-end on physical **Apple M6 (`24 GiB` RAM, macOS 27.3.1, default auto-hybrid Metal 4 + NEON and `--cpu-only`, `0.00 MiB` swap growth)** across full 40-layer **BF16, Official FP8, UD-Q4_K_XL** (exact runs MIT-audited PASS, plus 10 GiB-ballooned 16 GB M4 simulation and live 12.5 GiB spike tests), native `bv-pack-bf16` & `bv-pack-q4` (`memcmp == 0`), and offline `minbpe` BF16 demo (`8.77 tok/s` decode), plus GitHub Actions `macos-15` CI checks.
   - **macOS Intel (`darwin-x86_64`), Linux ARM64 (`linux-arm64`, ARMv8.2-A `+dotprod`), and Windows x86-64 (`windows-x86_64`, `ZMM=0` audited):** Verified on real hardware (`macos-15-intel`, `ubuntu-24.04-arm`, Windows 11 & Windows Server) for signatures, `verify_offline`, all 6 native binaries loading cleanly, live OpenMP packing (`memcmp == 0`), live 2-layer BF16-E4L inference + `.fpq38` reload, native `bv_cert_verify.cpp` compile, and loopback Web UI (plus live Windows 11 40-layer BF16 check).
   - **Windows ARM64 (`windows-arm64`, ARMv8.2-A `+dotprod`):** Cross-compiled and signature-audited; not yet boot-tested on physical hardware.
 - **Cold boot & scope:** Engine cold boot takes ~0.7–5.6 s on Apple Silicon NVMe and ~9–12 s on Linux x86-64 (use `chat` REPL, `web`, or `.fpq38` snapshots to amortize). Inference-only and read-only capsules (`./bv-qwen4 train` prints `Training is available for enterprises.`). Personal Non-Commercial Use (Schedule A) is **perpetual offline** (`perpetual_read_after_expiry: true`, `expires_utc: 2099-12-29`, zero phone-home).
